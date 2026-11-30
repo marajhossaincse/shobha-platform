@@ -73,7 +73,7 @@ export default function SecretaryStep2() {
   }
 
   const handleKeyDown = (
-    e: React.KeyboardEvent,
+    e: React.KeyboardEvent<HTMLInputElement>,
     index: number,
     inputsRef: React.MutableRefObject<(HTMLInputElement | null)[]>
   ) => {
