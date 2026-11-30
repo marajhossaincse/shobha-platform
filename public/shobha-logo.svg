@@ -1,0 +1,38 @@
+<svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Main circular seal -->
+  <circle cx="70" cy="70" r="65" fill="#8B2E2E" stroke="#6B1E1E" stroke-width="2"/>
+
+  <!-- Inner decorative circle -->
+  <circle cx="70" cy="70" r="58" fill="none" stroke="#A84848" stroke-width="1" opacity="0.6"/>
+
+  <!-- Decorative border pattern -->
+  <circle cx="70" cy="70" r="62" fill="none" stroke="#A84848" stroke-width="0.5" stroke-dasharray="3 3" opacity="0.5"/>
+
+  <!-- Inner content area -->
+  <circle cx="70" cy="70" r="52" fill="#A13636"/>
+
+  <!-- Bengali text "সভা" placeholder - centered -->
+  <text x="70" y="78" font-family="Arial, sans-serif" font-size="32" font-weight="600" fill="#F5E6D3" text-anchor="middle">সভা</text>
+
+  <!-- Small decorative elements around the seal -->
+  <circle cx="30" cy="70" r="2" fill="#D4A574" opacity="0.7"/>
+  <circle cx="110" cy="70" r="2" fill="#D4A574" opacity="0.7"/>
+  <circle cx="70" cy="30" r="2" fill="#D4A574" opacity="0.7"/>
+  <circle cx="70" cy="110" r="2" fill="#D4A574" opacity="0.7"/>
+
+  <!-- Corner decorative dots -->
+  <circle cx="45" cy="45" r="1.5" fill="#D4A574" opacity="0.6"/>
+  <circle cx="95" cy="45" r="1.5" fill="#D4A574" opacity="0.6"/>
+  <circle cx="45" cy="95" r="1.5" fill="#D4A574" opacity="0.6"/>
+  <circle cx="95" cy="95" r="1.5" fill="#D4A574" opacity="0.6"/>
+
+  <!-- Subtle texture overlay -->
+  <circle cx="70" cy="70" r="52" fill="url(#grain)" opacity="0.15"/>
+
+  <defs>
+    <pattern id="grain" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#000000" opacity="0.1"/>
+      <circle cx="1" cy="1" r="0.5" fill="#FFFFFF" opacity="0.3"/>
+    </pattern>
+  </defs>
+</svg>
