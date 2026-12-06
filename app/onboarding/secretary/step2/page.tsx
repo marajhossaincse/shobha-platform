@@ -4,27 +4,25 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
 import { Button } from '@/components/onboarding/Button'
-import { OnboardingStep } from '@/lib/types/onboarding'
+import { buildOnboardingSteps, ONBOARDING_TOTAL_STEPS } from '@/components/onboarding/steps'
+import { useI18n } from '@/lib/i18n/I18nProvider'
 import { ArrowLeft, Check } from 'lucide-react'
 
 export default function SecretaryStep2() {
   const router = useRouter()
+  const { dict, format, rich, clock, stepOf } = useI18n()
+  const c = dict.onboarding.codes
   const [phoneCode, setPhoneCode] = useState(['', '', '', '', '', ''])
   const [emailCode, setEmailCode] = useState(['', '', '', '', '', ''])
   const [phoneConfirmed, setPhoneConfirmed] = useState(false)
-  const [emailError, setEmailError] = useState('')
+  // Store the fact, not the sentence, so the message follows the language.
+  const [emailError, setEmailError] = useState(false)
   const [attemptsLeft, setAttemptsLeft] = useState(5)
   const [resendTimer, setResendTimer] = useState(45)
   const phoneInputsRef = useRef<(HTMLInputElement | null)[]>([])
   const emailInputsRef = useRef<(HTMLInputElement | null)[]>([])
 
-  const steps: OnboardingStep[] = [
-    { number: 1, title: 'Create your account', subtitle: 'Done', status: 'completed' },
-    { number: 2, title: 'Confirm phone and email', subtitle: 'Two one-time codes', status: 'active' },
-    { number: 3, title: 'Add your company', subtitle: 'Name and RJSC number', status: 'pending' },
-    { number: 4, title: 'Authorisation pack', subtitle: '6 documents and your MD', status: 'pending' },
-    { number: 5, title: 'MD confirms, we verify', subtitle: 'SMS link, then our check', status: 'pending' },
-  ]
+  const steps = buildOnboardingSteps('secretary', 2, dict)
 
   useEffect(() => {
     // Simulate auto-confirmation of phone
@@ -64,10 +62,10 @@ export default function SecretaryStep2() {
     if (codeArray === emailCode && newCode.every((digit) => digit !== '')) {
       const fullCode = newCode.join('')
       if (fullCode !== '482915') {
-        setEmailError('That code didn\'t match. ' + (attemptsLeft - 1) + ' tries left.')
+        setEmailError(true)
         setAttemptsLeft(attemptsLeft - 1)
       } else {
-        setEmailError('')
+        setEmailError(false)
       }
     }
   }
@@ -103,18 +101,18 @@ export default function SecretaryStep2() {
           className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back
+          {dict.common.back}
         </button>
 
         <div className="mb-8">
           <div className="text-sm font-semibold text-orange-700 mb-2">
-            Step 2 of 5
+            {stepOf(2, ONBOARDING_TOTAL_STEPS)}
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-3">
-            Confirm your phone and email
+            {c.title}
           </h1>
           <p className="text-base text-slate-600">
-            We sent two 6-digit codes: one by SMS and one by email. Enter both.
+            {c.intro}
           </p>
         </div>
 
@@ -123,17 +121,17 @@ export default function SecretaryStep2() {
           <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <div className="font-semibold text-slate-900 mb-1">Code sent by SMS</div>
+                <div className="font-semibold text-slate-900 mb-1">{c.smsTitle}</div>
                 <div className="text-sm text-slate-600">
-                  to +880 17XX-XXX X45 ·{' '}
+                  {format(c.sentTo, { destination: '+880 17XX-XXX X45' })} ·{' '}
                   <button className="text-blue-600 hover:underline font-medium">
-                    Change number
+                    {c.changeNumber}
                   </button>
                 </div>
               </div>
               <div className="flex items-center gap-2 text-sm font-semibold text-green-700 bg-green-100 px-3 py-1.5 rounded-full">
                 <Check className="w-4 h-4" />
-                Phone confirmed
+                {c.phoneConfirmed}
               </div>
             </div>
 
@@ -161,16 +159,16 @@ export default function SecretaryStep2() {
           <div className={`border-2 rounded-xl p-6 ${emailError ? 'border-red-300 bg-red-50' : 'border-blue-200 bg-blue-50'}`}>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <div className="font-semibold text-slate-900 mb-1">Code sent by email</div>
+                <div className="font-semibold text-slate-900 mb-1">{c.emailTitle}</div>
                 <div className="text-sm text-slate-600">
-                  to name@yourcompany.com ·{' '}
+                  {format(c.sentTo, { destination: 'name@yourcompany.com' })} ·{' '}
                   <button className="text-blue-600 hover:underline font-medium">
-                    Change email
+                    {c.changeEmail}
                   </button>
                 </div>
               </div>
               <div className="flex items-center gap-2 text-sm font-semibold text-orange-700 bg-orange-100 px-3 py-1.5 rounded-full">
-                Waiting
+                {c.waiting}
               </div>
             </div>
 
@@ -198,18 +196,17 @@ export default function SecretaryStep2() {
 
             {emailError && (
               <div className="text-sm text-red-700 font-semibold mb-3">
-                {emailError}
+                {format(c.mismatch, { count: attemptsLeft })}
               </div>
             )}
 
             <div className="text-sm text-slate-600 space-y-1">
               <div>
-                Resend code in{' '}
-                <span className="font-medium">
-                  0:{resendTimer.toString().padStart(2, '0')}
-                </span>
+                {rich(c.resendIn, {
+                  time: <span className="font-medium">{clock(0, resendTimer)}</span>,
+                })}
                 {' · '}
-                Not there? Check spam or promotions.
+                {c.checkSpam}
               </div>
             </div>
           </div>
@@ -219,7 +216,7 @@ export default function SecretaryStep2() {
             <div className="flex items-start gap-3">
               <div className="w-5 h-5 rounded-full border-2 border-blue-500 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-slate-700">
-                Codes expire in 10 minutes. SHOBHA will never ask you for a code by phone or message.
+                {c.notice}
               </p>
             </div>
           </div>
@@ -230,7 +227,7 @@ export default function SecretaryStep2() {
             disabled={!phoneConfirmed || emailCode.some((d) => !d) || emailCode.join('') !== '482915'}
             fullWidth
           >
-            Confirm and continue
+            {c.submit}
           </Button>
         </div>
       </div>

@@ -4,14 +4,29 @@ import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { acceptInvitationAction } from '../actions/accept-invitation'
+import { AuthError, AuthShell, AuthSpinner } from '@/components/auth/AuthShell'
+import { FormInput } from '@/components/onboarding/FormInput'
+import { Button } from '@/components/onboarding/Button'
+import { useI18n } from '@/lib/i18n/I18nProvider'
+import type { ErrorLike } from '@/lib/i18n/translator'
+
+const MIN_PASSWORD_LENGTH = 6
+
+// Errors are kept as a dictionary key or a server code/message, never as
+// translated text, so they follow the current language.
+type InviteError =
+  | { key: 'invalidLink' | 'invalidOrExpired' | 'passwordsMismatch' | 'passwordTooShort' }
+  | { key?: undefined; code?: string | null; message?: string | null }
 
 function AcceptInviteContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const token = searchParams.get('token')
+  const { dict, format, rich, error: serverErrorText } = useI18n()
+  const t = dict.auth.invite
 
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<InviteError | null>(null)
   const [invitation, setInvitation] = useState<any>(null)
   const [formData, setFormData] = useState({
     fullName: '',
@@ -22,7 +37,7 @@ function AcceptInviteContent() {
 
   useEffect(() => {
     if (!token) {
-      setError('Invalid invitation link')
+      setError({ key: 'invalidLink' })
       setLoading(false)
       return
     }
@@ -39,7 +54,7 @@ function AcceptInviteContent() {
         .single()
 
       if (error || !data) {
-        setError('Invalid or expired invitation link')
+        setError({ key: 'invalidOrExpired' })
       } else {
         setInvitation(data)
       }
@@ -54,12 +69,12 @@ function AcceptInviteContent() {
     setError(null)
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match')
+      setError({ key: 'passwordsMismatch' })
       return
     }
 
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters')
+    if (formData.password.length < MIN_PASSWORD_LENGTH) {
+      setError({ key: 'passwordTooShort' })
       return
     }
 
@@ -73,7 +88,7 @@ function AcceptInviteContent() {
       })
 
       if (!result.success) {
-        throw new Error(result.error)
+        throw Object.assign(new Error(result.error), { code: result.code })
       }
 
       // Sign in the newly created user
@@ -89,146 +104,115 @@ function AcceptInviteContent() {
       router.push('/secretary')
       router.refresh()
     } catch (err: any) {
-      setError(err.message || 'Failed to accept invitation')
+      setError({ code: err?.code, message: err?.message })
       setSubmitting(false)
+    }
+  }
+
+  const errorText = (value: InviteError | null): string => {
+    if (!value) return ''
+    switch (value.key) {
+      case 'invalidLink':
+        return t.invalidLink
+      case 'invalidOrExpired':
+        return t.invalidOrExpired
+      case 'passwordsMismatch':
+        return t.passwordsMismatch
+      case 'passwordTooShort':
+        return format(t.passwordTooShort, { count: MIN_PASSWORD_LENGTH })
+      default:
+        return serverErrorText(value as ErrorLike, t.failed)
     }
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Verifying invitation...</p>
-        </div>
-      </div>
+      <AuthShell>
+        <AuthSpinner label={t.verifying} />
+      </AuthShell>
     )
   }
 
   if (error && !invitation) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div className="max-w-md w-full text-center">
-          <div className="bg-red-50 rounded-lg p-6">
-            <h2 className="text-xl font-bold text-red-900 mb-2">Invalid Invitation</h2>
-            <p className="text-red-700">{error}</p>
-          </div>
-        </div>
-      </div>
+      <AuthShell title={t.invalidTitle}>
+        <AuthError>{errorText(error)}</AuthError>
+      </AuthShell>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-900">SHOBHA</h1>
-          <h2 className="mt-6 text-3xl font-bold text-gray-900">
-            Accept Invitation
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            You've been invited to join <strong>{invitation?.companies?.name}</strong> as a Company Secretary
-          </p>
-        </div>
+    <AuthShell
+      title={t.title}
+      subtitle={rich(t.invitedTo, {
+        company: <strong className="text-slate-900">{invitation?.companies?.name}</strong>,
+      })}
+    >
+      <form onSubmit={handleAccept} className="space-y-6">
+        <FormInput
+          id="email"
+          type="email"
+          label={dict.auth.email}
+          value={invitation?.email || ''}
+          disabled
+          className="bg-slate-100 text-slate-600 hover:border-slate-300"
+        />
 
-        <form onSubmit={handleAccept} className="mt-8 space-y-6">
-          <div className="rounded-md shadow-sm space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={invitation?.email || ''}
-                disabled
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 bg-gray-100 text-gray-900 rounded-lg"
-              />
-            </div>
+        <FormInput
+          id="fullName"
+          type="text"
+          autoComplete="name"
+          required
+          label={dict.auth.fullName}
+          value={formData.fullName}
+          onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+          placeholder={dict.auth.fullNamePlaceholder}
+        />
 
-            <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1">
-                Full Name
-              </label>
-              <input
-                id="fullName"
-                type="text"
-                required
-                value={formData.fullName}
-                onChange={(e) =>
-                  setFormData({ ...formData, fullName: e.target.value })
-                }
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Your full name"
-              />
-            </div>
+        <FormInput
+          id="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          label={dict.auth.password}
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          placeholder={dict.auth.minPasswordPlaceholder}
+        />
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                required
-                value={formData.password}
-                onChange={(e) =>
-                  setFormData({ ...formData, password: e.target.value })
-                }
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Minimum 6 characters"
-              />
-            </div>
+        <FormInput
+          id="confirmPassword"
+          type="password"
+          autoComplete="new-password"
+          required
+          label={t.confirmPassword}
+          value={formData.confirmPassword}
+          onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+          placeholder={t.confirmPasswordPlaceholder}
+        />
 
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                Confirm Password
-              </label>
-              <input
-                id="confirmPassword"
-                type="password"
-                required
-                value={formData.confirmPassword}
-                onChange={(e) =>
-                  setFormData({ ...formData, confirmPassword: e.target.value })
-                }
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Re-enter password"
-              />
-            </div>
-          </div>
+        {error && <AuthError>{errorText(error)}</AuthError>}
 
-          {error && (
-            <div className="rounded-lg bg-red-50 p-4">
-              <p className="text-sm text-red-800">{error}</p>
-            </div>
-          )}
+        <Button type="submit" loading={submitting} fullWidth>
+          {submitting ? t.submitting : t.submit}
+        </Button>
+      </form>
+    </AuthShell>
+  )
+}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {submitting ? 'Creating account...' : 'Accept & Create Account'}
-          </button>
-        </form>
-      </div>
-    </div>
+function LoadingFallback() {
+  const { dict } = useI18n()
+  return (
+    <AuthShell>
+      <AuthSpinner label={dict.auth.invite.loading} />
+    </AuthShell>
   )
 }
 
 export default function AcceptInvitePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-            <p className="mt-4 text-gray-600">Loading...</p>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingFallback />}>
       <AcceptInviteContent />
     </Suspense>
   )

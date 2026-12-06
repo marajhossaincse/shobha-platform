@@ -3,33 +3,32 @@
 import { useRouter } from 'next/navigation'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
 import { Button } from '@/components/onboarding/Button'
-import { OnboardingStep } from '@/lib/types/onboarding'
+import { buildOnboardingSteps, ONBOARDING_TOTAL_STEPS } from '@/components/onboarding/steps'
+import { useI18n } from '@/lib/i18n/I18nProvider'
 import { Check, Clock, Shield, FileCheck } from 'lucide-react'
 
 export default function MDStep5() {
   const router = useRouter()
+  const { dict, format, clock, stepOf } = useI18n()
+  const w = dict.onboarding.mdWaiting
 
-  const steps: OnboardingStep[] = [
-    { number: 1, title: 'Create your account', subtitle: 'Done', status: 'completed' },
-    { number: 2, title: 'Confirm phone and email', subtitle: 'Done', status: 'completed' },
-    { number: 3, title: 'Add your company', subtitle: 'Done', status: 'completed' },
-    { number: 4, title: 'Secretary details', subtitle: 'Done', status: 'completed' },
-    { number: 5, title: 'Invite Secretary', subtitle: 'SMS link to secretary', status: 'active' },
-  ]
+  // Demo value until this page reads the sent invitation.
+  const secretaryPhone = '+880 17XX-XXX Y89'
+
+  const steps = buildOnboardingSteps('md', 5, dict)
 
   return (
     <OnboardingLayout steps={steps} currentStep={5} role="md">
       <div className="bg-white">
         <div className="mb-8">
           <div className="text-sm font-semibold text-green-700 mb-2">
-            Invitation sent · Step 5 of 5
+            {format(w.eyebrow, { step: stepOf(5, ONBOARDING_TOTAL_STEPS) })}
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-3">
-            Waiting for Secretary to complete setup
+            {w.title}
           </h1>
           <p className="text-base text-slate-600">
-            We sent an SMS invitation with a link. You'll receive a notification when they complete
-            the authorisation process.
+            {w.intro}
           </p>
         </div>
 
@@ -40,9 +39,9 @@ export default function MDStep5() {
               <Check className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">Company created</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.companyCreated}</h3>
               <p className="text-sm text-slate-600">
-                Today, 11:30 · Your company profile is ready
+                {format(w.companyCreatedDetail, { time: clock(11, 30) })}
               </p>
             </div>
           </div>
@@ -52,9 +51,9 @@ export default function MDStep5() {
               <Clock className="w-6 h-6 text-amber-700" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">Secretary accepts invitation</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.secretaryAccepts}</h3>
               <p className="text-sm text-slate-600">
-                SMS sent to +880 17XX-XXX Y89 · Link active for 7 days
+                {format(w.secretaryAcceptsDetail, { phone: secretaryPhone })}
               </p>
             </div>
           </div>
@@ -64,9 +63,9 @@ export default function MDStep5() {
               <Shield className="w-6 h-6 text-slate-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">Secretary uploads documents</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.secretaryUploads}</h3>
               <p className="text-sm text-slate-600">
-                Board resolution, Form XII, certificates, and ID verification
+                {w.secretaryUploadsDetail}
               </p>
             </div>
           </div>
@@ -76,9 +75,9 @@ export default function MDStep5() {
               <Check className="w-6 h-6 text-slate-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">You confirm the Secretary</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.youConfirm}</h3>
               <p className="text-sm text-slate-600">
-                We'll send you an SMS link to approve the Secretary
+                {w.youConfirmDetail}
               </p>
             </div>
           </div>
@@ -88,9 +87,9 @@ export default function MDStep5() {
               <FileCheck className="w-6 h-6 text-slate-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">Company goes live</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.goesLive}</h3>
               <p className="text-sm text-slate-600">
-                After SHOBHA verification (1–2 working days)
+                {w.goesLiveDetail}
               </p>
             </div>
           </div>
@@ -99,11 +98,11 @@ export default function MDStep5() {
         {/* Action Buttons */}
         <div className="flex gap-3 mb-6">
           <button className="text-sm text-blue-600 hover:underline font-medium">
-            Resend invitation SMS
+            {w.resendInvitation}
           </button>
           <span className="text-slate-300">·</span>
           <button className="text-sm text-blue-600 hover:underline font-medium">
-            Change Secretary details
+            {w.changeDetails}
           </button>
         </div>
 
@@ -111,17 +110,17 @@ export default function MDStep5() {
           <div className="flex items-start gap-3">
             <div className="w-5 h-5 rounded-full border-2 border-blue-500 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-slate-700">
-              Your company will not be visible to anyone else until all documents are verified.
+              {w.notice}
             </p>
           </div>
         </div>
 
         <div className="flex gap-4 pt-6 border-t border-slate-200">
           <button className="text-sm text-blue-600 hover:underline font-semibold">
-            Go to dashboard
+            {w.goToDashboard}
           </button>
           <button className="text-sm text-blue-600 hover:underline font-semibold">
-            Contact SHOBHA support
+            {dict.common.contactSupport}
           </button>
         </div>
       </div>

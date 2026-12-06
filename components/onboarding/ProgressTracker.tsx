@@ -1,3 +1,6 @@
+'use client'
+
+import { useI18n } from '@/lib/i18n/I18nProvider'
 import { OnboardingStep } from '@/lib/types/onboarding'
 import { Check } from 'lucide-react'
 
@@ -6,6 +9,8 @@ type ProgressTrackerProps = {
 }
 
 export function ProgressTracker({ steps }: ProgressTrackerProps) {
+  const { number } = useI18n()
+
   return (
     <div className="bg-gradient-to-b from-slate-50 to-white border-b border-slate-200">
       <div className="max-w-5xl mx-auto px-6 py-6">
@@ -28,7 +33,7 @@ export function ProgressTracker({ steps }: ProgressTrackerProps) {
                   {step.status === 'completed' ? (
                     <Check className="w-5 h-5" />
                   ) : (
-                    step.number
+                    number(step.number)
                   )}
                 </div>
                 <div className="mt-2 text-center">

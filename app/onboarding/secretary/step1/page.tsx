@@ -5,11 +5,31 @@ import { useRouter } from 'next/navigation'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
 import { FormInput } from '@/components/onboarding/FormInput'
 import { Button } from '@/components/onboarding/Button'
-import { OnboardingStep, PASSWORD_REQUIREMENTS } from '@/lib/types/onboarding'
+import { buildOnboardingSteps, ONBOARDING_TOTAL_STEPS } from '@/components/onboarding/steps'
+import {
+  passwordRuleText,
+  passwordRulesText,
+  type AccountErrorKey,
+  type PasswordRuleKey,
+} from '@/components/onboarding/accountValidation'
+import { PASSWORD_REQUIREMENTS } from '@/lib/types/onboarding'
+import { useI18n } from '@/lib/i18n/I18nProvider'
 import { ArrowLeft } from 'lucide-react'
+
+type Field =
+  | 'fullName'
+  | 'workEmail'
+  | 'mobileNumber'
+  | 'confirmPassword'
+  | 'agreedToTerms'
+  | 'authorisedToAct'
 
 export default function SecretaryStep1() {
   const router = useRouter()
+  const i18n = useI18n()
+  const { dict, rich, stepOf } = i18n
+  const a = dict.onboarding.account
+
   const [formData, setFormData] = useState({
     fullName: '',
     workEmail: '',
@@ -20,100 +40,70 @@ export default function SecretaryStep1() {
     authorisedToAct: false,
   })
 
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Partial<Record<Field, AccountErrorKey>>>({})
+  const [passwordErrors, setPasswordErrors] = useState<PasswordRuleKey[]>([])
   const [loading, setLoading] = useState(false)
 
-  const steps: OnboardingStep[] = [
-    {
-      number: 1,
-      title: 'Create your account',
-      subtitle: 'Name, email, mobile, password',
-      status: 'active',
-    },
-    {
-      number: 2,
-      title: 'Confirm phone and email',
-      subtitle: 'Two one-time codes',
-      status: 'pending',
-    },
-    {
-      number: 3,
-      title: 'Add your company',
-      subtitle: 'Name and RJSC number',
-      status: 'pending',
-    },
-    {
-      number: 4,
-      title: 'Authorisation pack',
-      subtitle: '6 documents and your MD',
-      status: 'pending',
-    },
-    {
-      number: 5,
-      title: 'MD confirms, we verify',
-      subtitle: 'SMS link, then our check',
-      status: 'pending',
-    },
-  ]
+  const steps = buildOnboardingSteps('secretary', 1, dict)
+  const errorText = (field: Field) => (errors[field] ? a.errors[errors[field]] : undefined)
 
-  const validatePassword = (password: string): string[] => {
-    const errors: string[] = []
+  const validatePassword = (password: string): PasswordRuleKey[] => {
+    const failed = new Set<PasswordRuleKey>()
     if (password.length < PASSWORD_REQUIREMENTS.minLength) {
-      errors.push(`At least ${PASSWORD_REQUIREMENTS.minLength} characters`)
+      failed.add('minLength')
     }
     if (PASSWORD_REQUIREMENTS.requireNumber && !/\d/.test(password)) {
-      errors.push('One number')
+      failed.add('number')
     }
     if (PASSWORD_REQUIREMENTS.requireCapital && !/[A-Z]/.test(password)) {
-      errors.push('One capital letter')
+      failed.add('capital')
     }
     if (formData.fullName && password.toLowerCase().includes(formData.fullName.toLowerCase())) {
-      errors.push('Not your name or email')
+      failed.add('notNameOrEmail')
     }
     if (formData.workEmail && password.toLowerCase().includes(formData.workEmail.split('@')[0].toLowerCase())) {
-      errors.push('Not your name or email')
+      failed.add('notNameOrEmail')
     }
-    return errors
+    return [...failed]
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrors({})
+    setPasswordErrors([])
 
     // Validation
-    const newErrors: Record<string, string> = {}
+    const newErrors: Partial<Record<Field, AccountErrorKey>> = {}
 
     if (!formData.fullName.trim()) {
-      newErrors.fullName = 'Full name is required'
+      newErrors.fullName = 'fullNameRequired'
     }
 
     if (!formData.workEmail.trim() || !formData.workEmail.includes('@')) {
-      newErrors.workEmail = 'Valid email is required'
+      newErrors.workEmail = 'emailInvalid'
     }
 
     if (!formData.mobileNumber.trim()) {
-      newErrors.mobileNumber = 'Mobile number is required'
+      newErrors.mobileNumber = 'mobileRequired'
     }
 
-    const passwordErrors = validatePassword(formData.password)
-    if (passwordErrors.length > 0) {
-      newErrors.password = passwordErrors.join(', ')
-    }
+    const failedRules = validatePassword(formData.password)
 
     if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match'
+      newErrors.confirmPassword = 'passwordsMismatch'
     }
 
     if (!formData.agreedToTerms) {
-      newErrors.agreedToTerms = 'You must agree to the terms'
+      newErrors.agreedToTerms = 'termsRequired'
     }
 
     if (!formData.authorisedToAct) {
-      newErrors.authorisedToAct = 'You must confirm authorisation'
+      newErrors.authorisedToAct = 'authorisationRequired'
     }
 
-    if (Object.keys(newErrors).length > 0) {
+    if (Object.keys(newErrors).length > 0 || failedRules.length > 0) {
       setErrors(newErrors)
+      setPasswordErrors(failedRules)
       return
     }
 
@@ -140,18 +130,18 @@ export default function SecretaryStep1() {
           className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back
+          {dict.common.back}
         </button>
 
         <div className="mb-8">
           <div className="text-sm font-semibold text-orange-700 mb-2">
-            Step 1 of 5
+            {stepOf(1, ONBOARDING_TOTAL_STEPS)}
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-3">
-            Create your Secretary account
+            {a.secretaryTitle}
           </h1>
           <p className="text-base text-slate-600">
-            This is your personal login. You add your company in the next steps.
+            {a.intro}
           </p>
         </div>
 
@@ -159,55 +149,55 @@ export default function SecretaryStep1() {
           {/* Role Selection */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-3">
-              I am joining as
+              {a.joiningAs}
             </label>
             <div className="flex gap-3">
               <button
                 type="button"
                 className="flex-1 px-4 py-3 border-2 border-blue-600 bg-blue-50 text-blue-700 rounded-lg font-medium text-sm"
               >
-                Company Secretary
+                {dict.roles.secretary}
               </button>
               <button
                 type="button"
                 onClick={() => router.push('/onboarding/md/step1')}
                 className="flex-1 px-4 py-3 border border-slate-300 bg-white text-slate-600 rounded-lg font-medium text-sm hover:bg-slate-50"
               >
-                Managing Director · <span className="text-slate-400">later</span>
+                {dict.roles.md} · <span className="text-slate-400">{dict.common.later}</span>
               </button>
               <button
                 type="button"
                 className="flex-1 px-4 py-3 border border-slate-300 bg-white text-slate-600 rounded-lg font-medium text-sm hover:bg-slate-50"
               >
-                I've been invited · <span className="text-slate-400">later</span>
+                {a.invited} · <span className="text-slate-400">{dict.common.later}</span>
               </button>
             </div>
           </div>
 
           {/* Full Name */}
           <FormInput
-            label="Full name"
+            label={a.fullName}
             type="text"
             value={formData.fullName}
             onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-            error={errors.fullName}
-            helpText="We match this name with your NID and the board resolution later."
+            error={errorText('fullName')}
+            helpText={a.fullNameHelp}
             placeholder="Mazidur Rahman Bishal"
           />
 
           {/* Email and Mobile */}
           <div className="grid grid-cols-2 gap-4">
             <FormInput
-              label="Work email"
+              label={a.workEmail}
               type="email"
               value={formData.workEmail}
               onChange={(e) => setFormData({ ...formData, workEmail: e.target.value })}
-              error={errors.workEmail}
+              error={errorText('workEmail')}
               placeholder="name@yourcompany.com"
             />
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-slate-700">
-                Mobile number
+                {a.mobileNumber}
               </label>
               <div className="flex gap-2">
                 <div className="w-20 px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 text-slate-600 text-center font-medium">
@@ -222,7 +212,7 @@ export default function SecretaryStep1() {
                 />
               </div>
               {errors.mobileNumber && (
-                <p className="text-xs text-red-600">{errors.mobileNumber}</p>
+                <p className="text-xs text-red-600">{errorText('mobileNumber')}</p>
               )}
             </div>
           </div>
@@ -230,38 +220,38 @@ export default function SecretaryStep1() {
           {/* Password */}
           <div className="grid grid-cols-2 gap-4">
             <FormInput
-              label="Password"
+              label={a.password}
               type="password"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              error={errors.password}
+              error={passwordErrors.length > 0 ? passwordRulesText(i18n, passwordErrors) : undefined}
             />
             <FormInput
-              label="Confirm password"
+              label={a.confirmPassword}
               type="password"
               value={formData.confirmPassword}
               onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-              error={errors.confirmPassword}
+              error={errorText('confirmPassword')}
             />
           </div>
 
           {/* Password Requirements */}
           <div className="flex flex-wrap gap-3 text-xs text-slate-600">
-            <span className={formData.password.length >= 10 ? 'text-green-600' : ''}>
-              At least 10 characters
+            <span className={formData.password.length >= PASSWORD_REQUIREMENTS.minLength ? 'text-green-600' : ''}>
+              {passwordRuleText(i18n, 'minLength')}
             </span>
             <span className={/\d/.test(formData.password) ? 'text-green-600' : ''}>
-              One number
+              {passwordRuleText(i18n, 'number')}
             </span>
             <span className={/[A-Z]/.test(formData.password) ? 'text-green-600' : ''}>
-              One capital letter
+              {passwordRuleText(i18n, 'capital')}
             </span>
-            <span>Not your name or email</span>
+            <span>{passwordRuleText(i18n, 'notNameOrEmail')}</span>
           </div>
 
           {/* Agreement Checkboxes */}
           <div className="bg-slate-50 rounded-lg p-6 space-y-4 border border-slate-200">
-            <div className="font-medium text-slate-900 mb-3">Your agreement</div>
+            <div className="font-medium text-slate-900 mb-3">{a.agreementTitle}</div>
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -270,19 +260,22 @@ export default function SecretaryStep1() {
                 className="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
               />
               <span className="text-sm text-slate-700">
-                I agree to SHOBHA's{' '}
-                <a href="#" className="text-blue-600 hover:underline">
-                  Terms
-                </a>{' '}
-                and{' '}
-                <a href="#" className="text-blue-600 hover:underline">
-                  Privacy Policy
-                </a>
-                .
+                {rich(a.agreeTerms, {
+                  terms: (
+                    <a href="#" className="text-blue-600 hover:underline">
+                      {a.terms}
+                    </a>
+                  ),
+                  privacy: (
+                    <a href="#" className="text-blue-600 hover:underline">
+                      {a.privacyPolicy}
+                    </a>
+                  ),
+                })}
               </span>
             </label>
             {errors.agreedToTerms && (
-              <p className="text-xs text-red-600">{errors.agreedToTerms}</p>
+              <p className="text-xs text-red-600">{errorText('agreedToTerms')}</p>
             )}
 
             <label className="flex items-start gap-3 cursor-pointer">
@@ -293,25 +286,25 @@ export default function SecretaryStep1() {
                 className="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
               />
               <span className="text-sm text-slate-700">
-                I am authorised to act as Company Secretary and to upload my company's documents.
+                {a.authorised}
               </span>
             </label>
             {errors.authorisedToAct && (
-              <p className="text-xs text-red-600">{errors.authorisedToAct}</p>
+              <p className="text-xs text-red-600">{errorText('authorisedToAct')}</p>
             )}
           </div>
 
           {/* Submit Button */}
           <div className="flex items-center justify-between pt-4">
             <Button type="submit" loading={loading} fullWidth>
-              Continue — send my codes
+              {a.submit}
             </Button>
           </div>
 
           <div className="text-center text-sm text-slate-600">
-            Already have an account?{' '}
+            {dict.common.alreadyHaveAccount}{' '}
             <a href="/auth/login" className="text-blue-600 hover:underline font-semibold">
-              Sign in
+              {dict.common.signIn}
             </a>
           </div>
         </form>

@@ -4,33 +4,36 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
 import { Button } from '@/components/onboarding/Button'
-import { OnboardingStep } from '@/lib/types/onboarding'
+import { buildOnboardingSteps, ONBOARDING_TOTAL_STEPS } from '@/components/onboarding/steps'
+import { useI18n } from '@/lib/i18n/I18nProvider'
 import { Check, Clock, Shield, FileCheck } from 'lucide-react'
 
 export default function SecretaryStep5() {
   const router = useRouter()
+  const { dict, format, clock, stepOf } = useI18n()
+  const w = dict.onboarding.secretaryWaiting
   const [hoursLeft, setHoursLeft] = useState(23)
 
-  const steps: OnboardingStep[] = [
-    { number: 1, title: 'Create your account', subtitle: 'Done', status: 'completed' },
-    { number: 2, title: 'Confirm phone and email', subtitle: 'Done', status: 'completed' },
-    { number: 3, title: 'Add your company', subtitle: 'Done', status: 'completed' },
-    { number: 4, title: 'Authorisation pack', subtitle: 'Done', status: 'completed' },
-    { number: 5, title: 'MD confirms, we verify', subtitle: 'SMS link, then our check', status: 'active' },
-  ]
+  // Demo values until this page reads the submitted request.
+  const mdName = 'Maraj Hossain'
+  const companyName = 'Ithoria International Limited'
+  const companyShortName = 'Ithoria'
+  const mdPhone = '+880 17XX-XXX X12'
+
+  const steps = buildOnboardingSteps('secretary', 5, dict)
 
   return (
     <OnboardingLayout steps={steps} currentStep={5} role="secretary">
       <div className="bg-white">
         <div className="mb-8">
           <div className="text-sm font-semibold text-green-700 mb-2">
-            Submitted · Step 5 of 5
+            {format(w.eyebrow, { step: stepOf(5, ONBOARDING_TOTAL_STEPS) })}
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-3">
-            Waiting for Maraj Hossain to confirm
+            {format(w.title, { name: mdName })}
           </h1>
           <p className="text-base text-slate-600">
-            We sent him an SMS with a link. You'll get an SMS and an email as soon as he confirms.
+            {w.intro}
           </p>
         </div>
 
@@ -42,9 +45,9 @@ export default function SecretaryStep5() {
               <Check className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">Submitted</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.submitted}</h3>
               <p className="text-sm text-slate-600">
-                Today, 10:42 · Ithoria International Limited · 6 documents
+                {format(w.submittedDetail, { time: clock(10, 42), company: companyName, count: 6 })}
               </p>
             </div>
           </div>
@@ -55,9 +58,9 @@ export default function SecretaryStep5() {
               <Clock className="w-6 h-6 text-amber-700" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">MD confirms</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.mdConfirms}</h3>
               <p className="text-sm text-slate-600">
-                SMS sent to +880 17XX-XXX X12 · the link works for 7 days
+                {format(w.mdConfirmsDetail, { phone: mdPhone })}
               </p>
             </div>
           </div>
@@ -68,9 +71,9 @@ export default function SecretaryStep5() {
               <Shield className="w-6 h-6 text-slate-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">SHOBHA checks the papers</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{w.shobhaChecks}</h3>
               <p className="text-sm text-slate-600">
-                Usually 1–2 working days after the MD confirms
+                {w.shobhaChecksDetail}
               </p>
             </div>
           </div>
@@ -81,9 +84,9 @@ export default function SecretaryStep5() {
               <FileCheck className="w-6 h-6 text-slate-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 mb-1">Ithoria goes live</h3>
+              <h3 className="font-semibold text-slate-900 mb-1">{format(w.goesLive, { company: companyShortName })}</h3>
               <p className="text-sm text-slate-600">
-                Your company's page opens and you can start
+                {w.goesLiveDetail}
               </p>
             </div>
           </div>
@@ -92,7 +95,7 @@ export default function SecretaryStep5() {
         {/* Action Buttons */}
         <div className="flex gap-3 mb-6">
           <button className="text-sm text-slate-600 hover:text-slate-900 font-medium">
-            MD hasn't replied?
+            {w.noReply}
           </button>
           <button
             disabled={hoursLeft > 0}
@@ -102,11 +105,11 @@ export default function SecretaryStep5() {
                 : 'text-blue-600 hover:underline'
             }`}
           >
-            Resend SMS{hoursLeft > 0 ? ` · in ${hoursLeft} h` : ''}
+            {hoursLeft > 0 ? format(w.resendIn, { hours: hoursLeft }) : w.resendSms}
           </button>
           <span className="text-slate-300">·</span>
           <button className="text-sm text-blue-600 hover:underline font-medium">
-            Change MD's number
+            {w.changeNumber}
           </button>
         </div>
 
@@ -115,7 +118,7 @@ export default function SecretaryStep5() {
           <div className="flex items-start gap-3">
             <div className="w-5 h-5 rounded-full border-2 border-blue-500 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-slate-700">
-              Nothing about Ithoria is visible to anyone else until it is verified.
+              {format(w.notice, { company: companyShortName })}
             </p>
           </div>
         </div>
@@ -123,10 +126,10 @@ export default function SecretaryStep5() {
         {/* Footer Actions */}
         <div className="flex gap-4 pt-6 border-t border-slate-200">
           <button className="text-sm text-blue-600 hover:underline font-semibold">
-            Withdraw request
+            {w.withdraw}
           </button>
           <button className="text-sm text-blue-600 hover:underline font-semibold">
-            Contact SHOBHA support
+            {dict.common.contactSupport}
           </button>
         </div>
       </div>

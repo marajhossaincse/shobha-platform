@@ -1,0 +1,466 @@
+// English source strings. This object defines the Dictionary type, so every
+// other language must provide exactly the same keys (checked by TypeScript).
+//
+// Placeholders use {name} syntax and are filled by interpolate() or
+// interpolateRich() from lib/i18n/format.ts.
+
+export const en = {
+  meta: {
+    title: 'SHOBHA',
+    description: 'Corporate governance for Bangladeshi limited companies',
+  },
+
+  language: {
+    switcherLabel: 'Language',
+  },
+
+  common: {
+    back: 'Back',
+    later: 'later',
+    signIn: 'Sign in',
+    signOut: 'Sign out',
+    needHelp: 'Need help?',
+    contactSupport: 'Contact SHOBHA support',
+    edit: 'Edit',
+    done: 'Done',
+    notSet: 'Not set',
+    stepOf: 'Step {current} of {total}',
+    alreadyHaveAccount: 'Already have an account?',
+    listSeparator: ', ',
+  },
+
+  roles: {
+    secretary: 'Company Secretary',
+    md: 'Managing Director',
+    director: 'Director',
+  },
+
+  companyTypes: {
+    private: 'Private limited',
+    public: 'Public limited, not listed',
+    listed: 'Listed company',
+  },
+
+  companyStatus: {
+    draft: 'Draft',
+    live: 'Live',
+    suspended: 'Suspended',
+  },
+
+  extractionStatus: {
+    pending: 'pending',
+    processing: 'processing',
+    completed: 'completed',
+    failed: 'failed',
+  },
+
+  landing: {
+    nav: {
+      howItWorks: 'How it works',
+      whoItsFor: "Who it's for",
+      security: 'Security',
+    },
+    badge: 'Corporate governance for Bangladeshi limited companies',
+    title: 'The board, in order.',
+    subtitle:
+      "SHOBHA keeps your company's RJSC records, board meetings, resolutions and compliance dates in one verified place. Your Company Secretary runs it. Your directors see it.",
+    secretaryCard: {
+      badge: 'Runs it',
+      body: 'Runs SHOBHA for the company: records, letters, resolutions and the compliance calendar.',
+      cta: 'Create Secretary account',
+    },
+    mdCard: {
+      badge: 'Approves',
+      body: 'Confirms the Secretary once, then approves letters and resolutions from a phone.',
+      cta: 'Create MD account',
+    },
+    invited: {
+      title: 'Invited by your Company Secretary?',
+      body: 'Use the link in your SMS or email to accept the invitation.',
+      companiesAct: 'Built for the Companies Act 1994',
+      formsReady: 'Schedule X and Form XII ready',
+      bilingual: 'English and বাংলা',
+    },
+    security: {
+      logoAlt: 'Security',
+      title: "Nothing is shown until it's verified",
+      secretariesTitle: 'Board-approved Secretaries only',
+      secretariesBody:
+        "Every Secretary needs a board resolution, the certified Form XII and the MD's confirmation.",
+      directorsTitle: 'Every director is told',
+      directorsBody:
+        'When a Secretary is set for a company, every director on Form XII gets a message.',
+      recordTitle: 'A record of every action',
+      recordBody:
+        'Who uploaded, approved or changed anything, and when. Nothing is silently deleted.',
+    },
+    footer: {
+      copyright: '© 2026 SHOBHA · Made in Bangladesh',
+      about: 'About',
+      contact: 'Contact',
+      terms: 'Terms',
+      privacy: 'Privacy',
+    },
+  },
+
+  onboarding: {
+    sidebar: {
+      roleLabel: '{role} · Private limited',
+      title: 'Five steps to bring your company onto SHOBHA',
+      notice: 'Nothing about your company is visible to anyone until you are verified.',
+    },
+    steps: {
+      secretary: [
+        { title: 'Create your account', subtitle: 'Name, email, mobile, password' },
+        { title: 'Confirm phone and email', subtitle: 'Two one-time codes' },
+        { title: 'Add your company', subtitle: 'Name and RJSC number' },
+        { title: 'Authorisation pack', subtitle: '6 documents and your MD' },
+        { title: 'MD confirms, we verify', subtitle: 'SMS link, then our check' },
+      ],
+      md: [
+        { title: 'Create your account', subtitle: 'Name, email, mobile, password' },
+        { title: 'Confirm phone and email', subtitle: 'Two one-time codes' },
+        { title: 'Add your company', subtitle: 'Name and RJSC number' },
+        { title: 'Secretary details', subtitle: 'Name and contact' },
+        { title: 'Invite Secretary', subtitle: 'SMS link to secretary' },
+      ],
+    },
+
+    account: {
+      secretaryTitle: 'Create your Secretary account',
+      mdTitle: 'Create your Managing Director account',
+      intro: 'This is your personal login. You add your company in the next steps.',
+      joiningAs: 'I am joining as',
+      invited: "I've been invited",
+      fullName: 'Full name',
+      fullNameHelp: 'We match this name with your NID and the board resolution later.',
+      fullNamePlaceholder: 'Your full name',
+      workEmail: 'Work email',
+      mobileNumber: 'Mobile number',
+      password: 'Password',
+      confirmPassword: 'Confirm password',
+      rules: {
+        minLength: 'At least {count} characters',
+        number: 'One number',
+        capital: 'One capital letter',
+        notNameOrEmail: 'Not your name or email',
+      },
+      agreementTitle: 'Your agreement',
+      agreeTerms: "I agree to SHOBHA's {terms} and {privacy}.",
+      terms: 'Terms',
+      privacyPolicy: 'Privacy Policy',
+      authorised:
+        "I am authorised to act as Company Secretary and to upload my company's documents.",
+      submit: 'Continue — send my codes',
+      errors: {
+        fullNameRequired: 'Full name is required',
+        emailInvalid: 'Valid email is required',
+        mobileRequired: 'Mobile number is required',
+        passwordsMismatch: 'Passwords do not match',
+        termsRequired: 'You must agree to the terms',
+        authorisationRequired: 'You must confirm authorisation',
+      },
+    },
+
+    codes: {
+      title: 'Confirm your phone and email',
+      intro: 'We sent two 6-digit codes: one by SMS and one by email. Enter both.',
+      smsTitle: 'Code sent by SMS',
+      emailTitle: 'Code sent by email',
+      sentTo: 'to {destination}',
+      changeNumber: 'Change number',
+      changeEmail: 'Change email',
+      phoneConfirmed: 'Phone confirmed',
+      waiting: 'Waiting',
+      mismatch: "That code didn't match. {count} tries left.",
+      resendIn: 'Resend code in {time}',
+      checkSpam: 'Not there? Check spam or promotions.',
+      notice:
+        'Codes expire in 10 minutes. SHOBHA will never ask you for a code by phone or message.',
+      submit: 'Confirm and continue',
+    },
+
+    company: {
+      title: 'Add your company',
+      secretaryIntro:
+        "First check whether your company is already on SHOBHA. If it isn't, add it using the details on its Certificate of Incorporation.",
+      mdIntro:
+        'Search for your company or add it using details from the Certificate of Incorporation.',
+      searchLabel: 'Company name or RJSC registration number',
+      searchPlaceholder: 'Search for your company...',
+      noMatch: 'No company matching "{query}" is on SHOBHA yet. Add it below.',
+      noneFound: 'No company found. Add it below.',
+      detailsTitle: 'Company details',
+      nameExact: 'Company name, exactly as on the certificate',
+      name: 'Company name',
+      rjscNumber: 'RJSC registration number',
+      rjscHelp: 'For example {example}',
+      incorporationDate: 'Date of incorporation',
+      datePlaceholder: 'DD/MM/YYYY',
+      type: 'Type of company',
+      registeredOffice: 'Registered office address',
+      checkNotice:
+        'We check these details against the Certificate of Incorporation you upload next. Nothing about this company is visible to anyone else until it is verified.',
+      duplicateNotice:
+        "If your company is already on SHOBHA, it appears in the search above. A company can't be added twice: ask its Secretary or MD to invite you instead.",
+      search: 'Search',
+      secretarySubmit: 'Continue — upload documents',
+      mdSubmit: 'Continue — add Secretary details',
+    },
+
+    documents: {
+      boardResolution: {
+        label: 'Board resolution',
+        description: 'Appoints you as Company Secretary and allows you to use SHOBHA',
+      },
+      certificateOfIncorporation: {
+        label: 'Certificate of Incorporation',
+        description: 'Issued by RJSC',
+      },
+      formXII: {
+        label: 'Form XII',
+        description: 'Latest certified copy',
+      },
+      moaAndAoa: {
+        label: 'MoA and AoA',
+        description: 'Memorandum and Articles of Association',
+      },
+      scheduleX: {
+        label: 'Schedule X',
+        description: 'From the latest AGM',
+      },
+      nid: {
+        label: 'Your NID',
+        description: 'Front and back',
+      },
+    },
+
+    pack: {
+      title: 'Upload your authorisation pack',
+      intro:
+        "These {count} documents prove that the company exists and that its board chose you. Only you and SHOBHA's review team can open them.",
+      progress: '{uploaded} of {total} uploaded',
+      fileRules: 'PDF, JPG or PNG · up to 10 MB each',
+      uploaded: 'Uploaded',
+      useTemplate: 'Use our template',
+      replace: 'Replace',
+      upload: 'Upload',
+      docsSubmit: 'Continue — add MD details',
+
+      mdTitle: 'Who is your Managing Director?',
+      mdIntro:
+        "The MD confirms that you are the company's Secretary. When you submit, we'll send them a link by SMS.",
+      mdName: "MD's full name, as in Form XII",
+      mdMobile: "MD's mobile number",
+      mdMobileHelp: "Their own mobile, not the office line. It can't be your number.",
+      mdEmail: "MD's email (optional)",
+      mdConfirm: 'This person is shown as Managing Director in the Form XII I uploaded.',
+      mdSubmit: 'Continue — check and submit',
+
+      reviewTitle: 'Check and submit',
+      reviewIntro:
+        "When you submit, we send the MD a link to confirm you. You can't change these details while the request is waiting.",
+      company: 'Company',
+      documents: 'Documents',
+      name: 'Name',
+      rjscNumber: 'RJSC number',
+      type: 'Type',
+      mobile: 'Mobile',
+      email: 'Email',
+      directorsNotice:
+        "After your company is verified, you'll add each director's mobile number, and every director will be told that you manage the company on SHOBHA.",
+      declaration:
+        "I confirm these are true copies of the company's documents, and that its board has appointed me as Company Secretary.",
+      reviewSubmit: 'Submit for verification',
+    },
+
+    secretaryWaiting: {
+      eyebrow: 'Submitted · {step}',
+      title: 'Waiting for {name} to confirm',
+      intro:
+        "We sent him an SMS with a link. You'll get an SMS and an email as soon as he confirms.",
+      submitted: 'Submitted',
+      submittedDetail: 'Today, {time} · {company} · {count} documents',
+      mdConfirms: 'MD confirms',
+      mdConfirmsDetail: 'SMS sent to {phone} · the link works for 7 days',
+      shobhaChecks: 'SHOBHA checks the papers',
+      shobhaChecksDetail: 'Usually 1–2 working days after the MD confirms',
+      goesLive: '{company} goes live',
+      goesLiveDetail: "Your company's page opens and you can start",
+      noReply: "MD hasn't replied?",
+      resendSms: 'Resend SMS',
+      resendIn: 'Resend SMS · in {hours} h',
+      changeNumber: "Change MD's number",
+      notice: 'Nothing about {company} is visible to anyone else until it is verified.',
+      withdraw: 'Withdraw request',
+    },
+
+    secretaryDetails: {
+      title: 'Who is your Company Secretary?',
+      intro:
+        "Your Company Secretary will manage compliance documents and board meetings on SHOBHA. We'll send them an invitation link by SMS.",
+      fullName: "Secretary's full name",
+      fullNamePlaceholder: 'Full name as per official records',
+      workEmail: "Secretary's work email",
+      mobile: "Secretary's mobile number",
+      mobileHelp: 'Their personal mobile number for receiving the invitation SMS.',
+      notice:
+        'The Secretary will need to upload authorisation documents including the board resolution, Form XII, and incorporation certificate to complete setup.',
+      submit: 'Continue — review and send invitation',
+    },
+
+    mdWaiting: {
+      eyebrow: 'Invitation sent · {step}',
+      title: 'Waiting for Secretary to complete setup',
+      intro:
+        "We sent an SMS invitation with a link. You'll receive a notification when they complete the authorisation process.",
+      companyCreated: 'Company created',
+      companyCreatedDetail: 'Today, {time} · Your company profile is ready',
+      secretaryAccepts: 'Secretary accepts invitation',
+      secretaryAcceptsDetail: 'SMS sent to {phone} · Link active for 7 days',
+      secretaryUploads: 'Secretary uploads documents',
+      secretaryUploadsDetail: 'Board resolution, Form XII, certificates, and ID verification',
+      youConfirm: 'You confirm the Secretary',
+      youConfirmDetail: "We'll send you an SMS link to approve the Secretary",
+      goesLive: 'Company goes live',
+      goesLiveDetail: 'After SHOBHA verification (1–2 working days)',
+      resendInvitation: 'Resend invitation SMS',
+      changeDetails: 'Change Secretary details',
+      notice: 'Your company will not be visible to anyone else until all documents are verified.',
+      goToDashboard: 'Go to dashboard',
+    },
+  },
+
+  auth: {
+    tagline: 'Corporate Governance Platform',
+    email: 'Email Address',
+    emailPlaceholder: 'you@company.com',
+    password: 'Password',
+    fullName: 'Full Name',
+    fullNamePlaceholder: 'Your full name',
+    minPasswordPlaceholder: 'Minimum 6 characters',
+    login: {
+      title: 'Sign in to your account',
+      passwordPlaceholder: 'Your password',
+      submitting: 'Signing in...',
+      noAccount: "Don't have an account?",
+      createAccount: 'Create an account',
+      failed: 'An error occurred during login',
+    },
+    signup: {
+      title: 'Create Your Account',
+      subtitle: 'Managing Director Account Setup',
+      companySection: 'Company Information',
+      companyName: 'Company Name',
+      companyNamePlaceholder: 'Your Company Limited',
+      registrationNumber: 'Registration Number',
+      submit: 'Create Account',
+      submitting: 'Creating account...',
+      failed: 'An error occurred during signup',
+    },
+    invite: {
+      loading: 'Loading...',
+      verifying: 'Verifying invitation...',
+      invalidTitle: 'Invalid Invitation',
+      invalidLink: 'Invalid invitation link',
+      invalidOrExpired: 'Invalid or expired invitation link',
+      title: 'Accept Invitation',
+      invitedTo: "You've been invited to join {company} as a Company Secretary",
+      confirmPassword: 'Confirm Password',
+      confirmPasswordPlaceholder: 'Re-enter password',
+      passwordsMismatch: 'Passwords do not match',
+      passwordTooShort: 'Password must be at least {count} characters',
+      submit: 'Accept & Create Account',
+      submitting: 'Creating account...',
+      failed: 'Failed to accept invitation',
+    },
+  },
+
+  dashboard: {
+    welcome: 'Welcome to SHOBHA',
+    welcomeName: 'Welcome, {name}',
+    companyInfo: 'Company Information',
+    companyName: 'Company Name',
+    registrationNumber: 'Registration Number',
+    status: 'Status',
+    md: {
+      inviteTitle: 'Invite Company Secretary',
+      nextSteps: 'Next Steps',
+      steps: [
+        'Invite your Company Secretary to complete the setup',
+        'Upload company founding documents',
+        'Confirm director information',
+        'Publish company profile',
+      ],
+    },
+    secretary: {
+      uploadTitle: 'Upload Company Documents',
+      uploadIntro:
+        "Upload the company's founding documents (Memorandum, Articles of Association, Form IX, etc.) to extract company information and director details automatically.",
+      uploadedTitle: 'Uploaded Documents',
+      uploadedOn: '{type} • Uploaded {date}',
+      empty: 'No documents uploaded yet',
+    },
+  },
+
+  inviteForm: {
+    emailPlaceholder: 'secretary@company.com',
+    submit: 'Invite Secretary',
+    submitting: 'Inviting...',
+    success: 'Secretary invitation created successfully',
+    failed: 'Failed to send invitation',
+    shareLink: 'Share this invitation link with your secretary:',
+    copy: 'Copy',
+    copied: 'Link copied to clipboard!',
+  },
+
+  uploadForm: {
+    documentType: 'Document Type',
+    selectType: 'Select document type',
+    types: {
+      memorandum: 'Memorandum of Association',
+      articles: 'Articles of Association',
+      form_ix: 'Form IX (Incorporation Certificate)',
+      form_xii: 'Form XII (Directors List)',
+      other: 'Other Document',
+    },
+    file: 'Upload File',
+    chooseFile: 'Upload a file',
+    dragDrop: 'or drag and drop',
+    fileRules: 'PDF, PNG, JPG up to 10MB',
+    selected: 'Selected: {name}',
+    submit: 'Upload Document',
+    submitting: 'Uploading...',
+    success: 'Document uploaded successfully! Processing will begin shortly.',
+    failed: 'Failed to upload document',
+    missing: 'Please select a file and document type',
+    badType: 'Only PDF and image files (JPEG, PNG) are allowed',
+    tooLarge: 'File size must be less than 10MB',
+  },
+
+  // Labels for document_type values stored in the database. Values with no
+  // label here are shown as stored.
+  documentTypes: {
+    moa: 'Memorandum of Association',
+    aoa: 'Articles of Association',
+    form_xii: 'Form XII',
+    schedule_x: 'Schedule X',
+    other: 'Other',
+  },
+
+  // Translations for known error codes from Supabase Auth and our own Server
+  // Actions. The English text matches the message the server already sends.
+  // Codes whose server message varies (e.g. weak_password) are left out on
+  // purpose, so their original message is shown.
+  errors: {
+    invalid_credentials: 'Invalid login credentials',
+    email_exists: 'A user with this email address has already been registered',
+    user_already_exists: 'User already registered',
+    email_not_confirmed: 'Email not confirmed',
+    invalid_invitation: 'Invalid or expired invitation',
+    user_creation_failed: 'User creation failed',
+    missing_fields: 'Missing required fields',
+  },
+}
+
+export type Dictionary = typeof en

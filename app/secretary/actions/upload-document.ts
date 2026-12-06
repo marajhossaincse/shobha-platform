@@ -23,7 +23,7 @@ export async function uploadDocumentAction(formData: FormData) {
     const uploadedBy = formData.get('uploadedBy') as string
 
     if (!file || !documentType || !companyId || !uploadedBy) {
-      throw new Error('Missing required fields')
+      throw Object.assign(new Error('Missing required fields'), { code: 'missing_fields' })
     }
 
     // Generate unique file name
@@ -79,6 +79,7 @@ export async function uploadDocumentAction(formData: FormData) {
     }
   } catch (error: any) {
     console.error('Upload document error:', error)
-    return { success: false, error: error.message }
+    // code lets the client show a translated message for known errors.
+    return { success: false, error: error.message, code: error.code as string | undefined }
   }
 }

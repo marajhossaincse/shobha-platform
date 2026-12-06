@@ -5,11 +5,14 @@ import { useRouter } from 'next/navigation'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
 import { FormInput } from '@/components/onboarding/FormInput'
 import { Button } from '@/components/onboarding/Button'
-import { OnboardingStep } from '@/lib/types/onboarding'
+import { buildOnboardingSteps, ONBOARDING_TOTAL_STEPS } from '@/components/onboarding/steps'
+import { useI18n } from '@/lib/i18n/I18nProvider'
 import { ArrowLeft, Search } from 'lucide-react'
 
 export default function MDStep3() {
   const router = useRouter()
+  const { dict, stepOf } = useI18n()
+  const c = dict.onboarding.company
   const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
@@ -20,13 +23,7 @@ export default function MDStep3() {
     registeredOfficeAddress: '',
   })
 
-  const steps: OnboardingStep[] = [
-    { number: 1, title: 'Create your account', subtitle: 'Done', status: 'completed' },
-    { number: 2, title: 'Confirm phone and email', subtitle: 'Done', status: 'completed' },
-    { number: 3, title: 'Add your company', subtitle: 'Name and RJSC number', status: 'active' },
-    { number: 4, title: 'Secretary details', subtitle: 'Name and contact', status: 'pending' },
-    { number: 5, title: 'Invite Secretary', subtitle: 'SMS link to secretary', status: 'pending' },
-  ]
+  const steps = buildOnboardingSteps('md', 3, dict)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -39,21 +36,21 @@ export default function MDStep3() {
       <div className="bg-white">
         <button onClick={() => router.back()} className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 mb-6">
           <ArrowLeft className="w-4 h-4" />
-          Back
+          {dict.common.back}
         </button>
 
         <div className="mb-8">
-          <div className="text-sm font-semibold text-orange-700 mb-2">Step 3 of 5</div>
-          <h1 className="text-3xl font-bold text-slate-900 mb-3">Add your company</h1>
+          <div className="text-sm font-semibold text-orange-700 mb-2">{stepOf(3, ONBOARDING_TOTAL_STEPS)}</div>
+          <h1 className="text-3xl font-bold text-slate-900 mb-3">{c.title}</h1>
           <p className="text-base text-slate-600">
-            Search for your company or add it using details from the Certificate of Incorporation.
+            {c.mdIntro}
           </p>
         </div>
 
         <div className="space-y-6">
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
             <label className="block text-sm font-medium text-slate-700 mb-3">
-              Company name or RJSC registration number
+              {c.searchLabel}
             </label>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -63,12 +60,12 @@ export default function MDStep3() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && setShowForm(true)}
                 className="w-full pl-12 pr-4 py-3 text-base border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Search for your company..."
+                placeholder={c.searchPlaceholder}
               />
             </div>
             {showForm && (
               <div className="mt-3 text-sm text-blue-700">
-                No company found. Add it below.
+                {c.noneFound}
               </div>
             )}
           </div>
@@ -77,24 +74,24 @@ export default function MDStep3() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-4">
                 <FormInput
-                  label="Company name"
+                  label={c.name}
                   value={formData.companyName}
                   onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
                   required
                 />
                 <div className="grid grid-cols-2 gap-4">
                   <FormInput
-                    label="RJSC registration number"
+                    label={c.rjscNumber}
                     value={formData.rjscNumber}
                     onChange={(e) => setFormData({ ...formData, rjscNumber: e.target.value })}
                     placeholder="C-123456/2021"
                     required
                   />
                   <FormInput
-                    label="Date of incorporation"
+                    label={c.incorporationDate}
                     value={formData.incorporationDate}
                     onChange={(e) => setFormData({ ...formData, incorporationDate: e.target.value })}
-                    placeholder="DD/MM/YYYY"
+                    placeholder={c.datePlaceholder}
                     required
                   />
                 </div>
@@ -102,13 +99,13 @@ export default function MDStep3() {
                   value={formData.registeredOfficeAddress}
                   onChange={(e) => setFormData({ ...formData, registeredOfficeAddress: e.target.value })}
                   className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  placeholder="Registered office address"
+                  placeholder={c.registeredOffice}
                   rows={2}
                   required
                 />
               </div>
               <Button type="submit" fullWidth>
-                Continue — add Secretary details
+                {c.mdSubmit}
               </Button>
             </form>
           )}

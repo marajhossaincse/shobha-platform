@@ -3,11 +3,19 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { AuthError, AuthShell } from '@/components/auth/AuthShell'
+import { FormInput } from '@/components/onboarding/FormInput'
+import { Button } from '@/components/onboarding/Button'
+import { useI18n } from '@/lib/i18n/I18nProvider'
+import type { ErrorLike } from '@/lib/i18n/translator'
 
 export default function LoginPage() {
   const router = useRouter()
+  const { dict, error: errorText } = useI18n()
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // Keep the code and message, not translated text, so the message follows
+  // the current language.
+  const [error, setError] = useState<ErrorLike>(null)
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -48,89 +56,52 @@ export default function LoginPage() {
 
       router.refresh()
     } catch (err: any) {
-      setError(err.message || 'An error occurred during login')
+      setError({ code: err?.code, message: err?.message })
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-900">SHOBHA</h1>
-          <h2 className="mt-6 text-3xl font-bold text-gray-900">
-            Sign in to your account
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Corporate Governance Platform
-          </p>
-        </div>
+    <AuthShell title={dict.auth.login.title} subtitle={dict.auth.tagline}>
+      <form onSubmit={handleLogin} className="space-y-6">
+        <FormInput
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          label={dict.auth.email}
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          placeholder={dict.auth.emailPlaceholder}
+        />
 
-        <form onSubmit={handleLogin} className="mt-8 space-y-6">
-          <div className="rounded-md shadow-sm space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="you@company.com"
-              />
-            </div>
+        <FormInput
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          label={dict.auth.password}
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          placeholder={dict.auth.login.passwordPlaceholder}
+        />
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={formData.password}
-                onChange={(e) =>
-                  setFormData({ ...formData, password: e.target.value })
-                }
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Your password"
-              />
-            </div>
-          </div>
+        {error && <AuthError>{errorText(error, dict.auth.login.failed)}</AuthError>}
 
-          {error && (
-            <div className="rounded-lg bg-red-50 p-4">
-              <p className="text-sm text-red-800">{error}</p>
-            </div>
-          )}
+        <Button type="submit" loading={loading} fullWidth>
+          {loading ? dict.auth.login.submitting : dict.common.signIn}
+        </Button>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Signing in...' : 'Sign in'}
-          </button>
-
-          <p className="text-center text-sm text-gray-600">
-            Don't have an account?{' '}
-            <a
-              href="/auth/signup"
-              className="font-medium text-green-600 hover:text-green-500"
-            >
-              Create an account
-            </a>
-          </p>
-        </form>
-      </div>
-    </div>
+        <p className="text-center text-sm text-slate-600">
+          {dict.auth.login.noAccount}{' '}
+          <a href="/auth/signup" className="text-blue-600 hover:underline font-semibold">
+            {dict.auth.login.createAccount}
+          </a>
+        </p>
+      </form>
+    </AuthShell>
   )
 }

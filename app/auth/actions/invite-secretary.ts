@@ -54,6 +54,7 @@ export async function inviteSecretaryAction(formData: {
     }
   } catch (error: any) {
     console.error('Invite secretary error:', error)
-    return { success: false, error: error.message }
+    // code lets the client show a translated message for known errors.
+    return { success: false, error: error.message, code: error.code as string | undefined }
   }
 }

@@ -113,32 +113,17 @@ export type DocumentUploadStatus = {
   errorMessage?: string
 }
 
-export const DOCUMENT_LABELS: Record<DocumentType, { label: string; description: string }> = {
-  boardResolution: {
-    label: 'Board resolution',
-    description: 'Appoints you as Company Secretary and allows you to use SHOBHA',
-  },
-  certificateOfIncorporation: {
-    label: 'Certificate of Incorporation',
-    description: 'Issued by RJSC',
-  },
-  formXII: {
-    label: 'Form XII',
-    description: 'Latest certified copy',
-  },
-  moaAndAoa: {
-    label: 'MoA and AoA',
-    description: 'Memorandum and Articles of Association',
-  },
-  scheduleX: {
-    label: 'Schedule X',
-    description: 'From the latest AGM',
-  },
-  nid: {
-    label: 'Your NID',
-    description: 'Front and back',
-  },
-}
+// Documents in the Secretary's authorisation pack, in display order.
+// Labels and descriptions live in the i18n dictionaries
+// (onboarding.documents.<type>).
+export const DOCUMENT_TYPES: readonly DocumentType[] = [
+  'boardResolution',
+  'certificateOfIncorporation',
+  'formXII',
+  'moaAndAoa',
+  'scheduleX',
+  'nid',
+]
 
 export const PASSWORD_REQUIREMENTS = {
   minLength: 10,

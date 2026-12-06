@@ -2,6 +2,13 @@
 
 import { useState } from 'react'
 import { inviteSecretaryAction } from '@/app/auth/actions/invite-secretary'
+import { useI18n } from '@/lib/i18n/I18nProvider'
+import type { ErrorLike } from '@/lib/i18n/translator'
+
+// Stored as a key or an error, not text, so it follows the current language.
+type Message =
+  | { type: 'success'; key: 'success' | 'copied' }
+  | { type: 'error'; error: ErrorLike }
 
 export default function InviteSecretaryForm({
   companyId,
@@ -10,9 +17,11 @@ export default function InviteSecretaryForm({
   companyId: string
   userId: string
 }) {
+  const { dict, error: errorText } = useI18n()
+  const t = dict.inviteForm
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [message, setMessage] = useState<Message | null>(null)
   const [inviteUrl, setInviteUrl] = useState<string | null>(null)
 
   const handleInvite = async (e: React.FormEvent) => {
@@ -29,14 +38,14 @@ export default function InviteSecretaryForm({
       })
 
       if (!result.success) {
-        throw new Error(result.error)
+        throw Object.assign(new Error(result.error), { code: result.code })
       }
 
-      setMessage({ type: 'success', text: result.message || 'Invitation sent successfully' })
+      setMessage({ type: 'success', key: 'success' })
       setInviteUrl(result.inviteUrl || null)
       setEmail('')
     } catch (err: any) {
-      setMessage({ type: 'error', text: err.message || 'Failed to send invitation' })
+      setMessage({ type: 'error', error: { code: err?.code, message: err?.message } })
     } finally {
       setLoading(false)
     }
@@ -49,16 +58,16 @@ export default function InviteSecretaryForm({
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="secretary@company.com"
+          placeholder={t.emailPlaceholder}
           required
-          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          className="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         />
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? 'Inviting...' : 'Invite Secretary'}
+          {loading ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -73,7 +82,7 @@ export default function InviteSecretaryForm({
               message.type === 'success' ? 'text-green-800' : 'text-red-800'
             }`}
           >
-            {message.text}
+            {message.type === 'success' ? t[message.key] : errorText(message.error, t.failed)}
           </p>
         </div>
       )}
@@ -81,7 +90,7 @@ export default function InviteSecretaryForm({
       {inviteUrl && (
         <div className="bg-blue-50 rounded-lg p-4">
           <p className="text-sm font-medium text-blue-900 mb-2">
-            Share this invitation link with your secretary:
+            {t.shareLink}
           </p>
           <div className="flex gap-2">
             <input
@@ -93,11 +102,11 @@ export default function InviteSecretaryForm({
             <button
               onClick={() => {
                 navigator.clipboard.writeText(inviteUrl)
-                setMessage({ type: 'success', text: 'Link copied to clipboard!' })
+                setMessage({ type: 'success', key: 'copied' })
               }}
               className="px-3 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
             >
-              Copy
+              {t.copy}
             </button>
           </div>
         </div>

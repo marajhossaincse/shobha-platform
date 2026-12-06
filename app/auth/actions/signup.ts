@@ -41,7 +41,9 @@ export async function signupAction(formData: {
     })
 
     if (authError) throw authError
-    if (!authData.user) throw new Error('User creation failed')
+    if (!authData.user) {
+      throw Object.assign(new Error('User creation failed'), { code: 'user_creation_failed' })
+    }
 
     // 2. Create company record
     console.log('Attempting to create company for user:', authData.user.id)
@@ -80,6 +82,7 @@ export async function signupAction(formData: {
     return { success: true, userId: authData.user.id }
   } catch (error: any) {
     console.error('Signup error:', error)
-    return { success: false, error: error.message }
+    // code lets the client show a translated message for known errors.
+    return { success: false, error: error.message, code: error.code as string | undefined }
   }
 }

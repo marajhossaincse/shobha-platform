@@ -4,24 +4,21 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { OnboardingLayout } from '@/components/onboarding/OnboardingLayout'
 import { Button } from '@/components/onboarding/Button'
-import { OnboardingStep } from '@/lib/types/onboarding'
+import { buildOnboardingSteps, ONBOARDING_TOTAL_STEPS } from '@/components/onboarding/steps'
+import { useI18n } from '@/lib/i18n/I18nProvider'
 import { ArrowLeft, Check } from 'lucide-react'
 
 export default function MDStep2() {
   const router = useRouter()
+  const { dict, format, stepOf } = useI18n()
+  const c = dict.onboarding.codes
   const [phoneCode, setPhoneCode] = useState(['', '', '', '', '', ''])
   const [emailCode, setEmailCode] = useState(['', '', '', '', '', ''])
   const [phoneConfirmed, setPhoneConfirmed] = useState(false)
   const phoneInputsRef = useRef<(HTMLInputElement | null)[]>([])
   const emailInputsRef = useRef<(HTMLInputElement | null)[]>([])
 
-  const steps: OnboardingStep[] = [
-    { number: 1, title: 'Create your account', subtitle: 'Done', status: 'completed' },
-    { number: 2, title: 'Confirm phone and email', subtitle: 'Two one-time codes', status: 'active' },
-    { number: 3, title: 'Add your company', subtitle: 'Name and RJSC number', status: 'pending' },
-    { number: 4, title: 'Secretary details', subtitle: 'Name and contact', status: 'pending' },
-    { number: 5, title: 'Invite Secretary', subtitle: 'SMS link to secretary', status: 'pending' },
-  ]
+  const steps = buildOnboardingSteps('md', 2, dict)
 
   useEffect(() => {
     const timer = setTimeout(() => setPhoneConfirmed(true), 1000)
@@ -56,14 +53,14 @@ export default function MDStep2() {
       <div className="bg-white">
         <button onClick={() => router.back()} className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 mb-6">
           <ArrowLeft className="w-4 h-4" />
-          Back
+          {dict.common.back}
         </button>
 
         <div className="mb-8">
-          <div className="text-sm font-semibold text-orange-700 mb-2">Step 2 of 5</div>
-          <h1 className="text-3xl font-bold text-slate-900 mb-3">Confirm your phone and email</h1>
+          <div className="text-sm font-semibold text-orange-700 mb-2">{stepOf(2, ONBOARDING_TOTAL_STEPS)}</div>
+          <h1 className="text-3xl font-bold text-slate-900 mb-3">{c.title}</h1>
           <p className="text-base text-slate-600">
-            We sent two 6-digit codes: one by SMS and one by email. Enter both.
+            {c.intro}
           </p>
         </div>
 
@@ -71,13 +68,13 @@ export default function MDStep2() {
           <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <div className="font-semibold text-slate-900 mb-1">Code sent by SMS</div>
-                <div className="text-sm text-slate-600">to +880 17XX-XXX X45</div>
+                <div className="font-semibold text-slate-900 mb-1">{c.smsTitle}</div>
+                <div className="text-sm text-slate-600">{format(c.sentTo, { destination: '+880 17XX-XXX X45' })}</div>
               </div>
               {phoneConfirmed && (
                 <div className="flex items-center gap-2 text-sm font-semibold text-green-700 bg-green-100 px-3 py-1.5 rounded-full">
                   <Check className="w-4 h-4" />
-                  Phone confirmed
+                  {c.phoneConfirmed}
                 </div>
               )}
             </div>
@@ -99,7 +96,7 @@ export default function MDStep2() {
           </div>
 
           <div className="border-2 border-blue-200 bg-blue-50 rounded-xl p-6">
-            <div className="font-semibold text-slate-900 mb-4">Code sent by email</div>
+            <div className="font-semibold text-slate-900 mb-4">{c.emailTitle}</div>
             <div className="flex gap-3 justify-center">
               {emailCode.map((digit, index) => (
                 <input
@@ -117,7 +114,7 @@ export default function MDStep2() {
           </div>
 
           <Button onClick={handleSubmit} disabled={!phoneConfirmed || emailCode.some((d) => !d)} fullWidth>
-            Confirm and continue
+            {c.submit}
           </Button>
         </div>
       </div>

@@ -31,7 +31,7 @@ export async function acceptInvitationAction(formData: {
       .single()
 
     if (inviteError || !invitation) {
-      throw new Error('Invalid or expired invitation')
+      throw Object.assign(new Error('Invalid or expired invitation'), { code: 'invalid_invitation' })
     }
 
     // Create auth user
@@ -46,7 +46,9 @@ export async function acceptInvitationAction(formData: {
     })
 
     if (authError) throw authError
-    if (!authData.user) throw new Error('User creation failed')
+    if (!authData.user) {
+      throw Object.assign(new Error('User creation failed'), { code: 'user_creation_failed' })
+    }
 
     // Create user profile
     const { error: userError } = await supabase.from('users').insert({
@@ -71,6 +73,7 @@ export async function acceptInvitationAction(formData: {
     return { success: true }
   } catch (error: any) {
     console.error('Accept invitation error:', error)
-    return { success: false, error: error.message }
+    // code lets the client show a translated message for known errors.
+    return { success: false, error: error.message, code: error.code as string | undefined }
   }
 }

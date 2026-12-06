@@ -1,4 +1,4 @@
-import { InputHTMLAttributes, forwardRef } from 'react'
+import { InputHTMLAttributes, forwardRef, useId } from 'react'
 import { clsx } from 'clsx'
 
 type FormInputProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -8,14 +8,20 @@ type FormInputProps = InputHTMLAttributes<HTMLInputElement> & {
 }
 
 export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
-  ({ label, error, helpText, className, ...props }, ref) => {
+  ({ label, error, helpText, className, id, ...props }, ref) => {
+    // Link the label to the input so clicking it focuses the field and screen
+    // readers announce it.
+    const generatedId = useId()
+    const inputId = id ?? generatedId
+
     return (
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
           {label}
         </label>
         <input
           ref={ref}
+          id={inputId}
           className={clsx(
             'w-full px-4 py-2.5 text-base border rounded-lg transition-all',
             'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',

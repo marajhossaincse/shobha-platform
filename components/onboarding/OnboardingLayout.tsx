@@ -1,7 +1,11 @@
+'use client'
+
 import { ReactNode } from 'react'
 import { OnboardingStep, UserRole } from '@/lib/types/onboarding'
 import { ProgressTracker } from './ProgressTracker'
 import Image from 'next/image'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { useI18n } from '@/lib/i18n/I18nProvider'
 
 type OnboardingLayoutProps = {
   children: ReactNode
@@ -18,11 +22,8 @@ export function OnboardingLayout({
   role,
   showSidebar = true,
 }: OnboardingLayoutProps) {
-  const roleLabels = {
-    secretary: 'Company Secretary · Private limited',
-    md: 'Managing Director · Private limited',
-    director: 'Director · Private limited',
-  }
+  const { dict, format } = useI18n()
+  const roleLabel = format(dict.onboarding.sidebar.roleLabel, { role: dict.roles[role] })
 
   return (
     <div className="min-h-screen bg-white">
@@ -45,14 +46,9 @@ export function OnboardingLayout({
             </div>
           </div>
           <div className="flex items-center gap-6">
-            <button className="text-sm text-slate-600 hover:text-slate-900 font-medium">
-              EN
-            </button>
-            <button className="text-sm text-slate-600 hover:text-slate-900 font-medium">
-              বাংলা
-            </button>
+            <LanguageSwitcher className="gap-6" />
             <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
-              Need help?
+              {dict.common.needHelp}
             </button>
           </div>
         </div>
@@ -84,18 +80,17 @@ export function OnboardingLayout({
                 </div>
                 <div className="text-center mb-4">
                   <div className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
-                    {roleLabels[role]}
+                    {roleLabel}
                   </div>
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-3 leading-tight">
-                  Five steps to bring your company onto SHOBHA
+                  {dict.onboarding.sidebar.title}
                 </h3>
                 <div className="bg-white rounded-lg p-4 border border-blue-200">
                   <div className="flex items-start gap-3">
                     <div className="w-5 h-5 rounded-full border-2 border-blue-500 flex-shrink-0 mt-0.5" />
                     <p className="text-sm text-slate-700 leading-relaxed">
-                      Nothing about your company is visible to anyone until you are
-                      verified.
+                      {dict.onboarding.sidebar.notice}
                     </p>
                   </div>
                 </div>
@@ -104,7 +99,7 @@ export function OnboardingLayout({
                     href="#"
                     className="text-sm text-blue-600 hover:text-blue-700 font-semibold hover:underline"
                   >
-                    Contact SHOBHA support
+                    {dict.common.contactSupport}
                   </a>
                 </div>
               </div>
