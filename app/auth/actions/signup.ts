@@ -10,11 +10,6 @@ export async function signupAction(formData: {
   registrationNumber: string
 }) {
   try {
-    // Debug: Check environment variables
-    console.log('Service role key exists:', !!process.env.SUPABASE_SERVICE_ROLE_KEY)
-    console.log('Service role key starts with:', process.env.SUPABASE_SERVICE_ROLE_KEY?.substring(0, 20))
-    console.log('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
-
     // Create Supabase admin client with service role key
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -46,7 +41,6 @@ export async function signupAction(formData: {
     }
 
     // 2. Create company record
-    console.log('Attempting to create company for user:', authData.user.id)
     const { data: companyData, error: companyError } = await supabase
       .from('companies')
       .insert({
@@ -62,10 +56,8 @@ export async function signupAction(formData: {
       .single()
 
     if (companyError) {
-      console.error('Company insert error details:', JSON.stringify(companyError, null, 2))
       throw companyError
     }
-    console.log('Company created successfully:', companyData.id)
 
     // 3. Create user profile
     const { error: userError } = await supabase.from('users').insert({

@@ -1,0 +1,51 @@
+# SHOBHA platform architecture
+
+Decisions are recorded here with the date they were made. Newer entries override older ones.
+
+## Stack
+
+- Next.js 16 (App Router) with Server Actions, React 19, Tailwind CSS 4.
+- Supabase: Postgres, Auth, Storage. Free tier only until the founders raise investment (no paid plans or per-use APIs).
+- English and Bangla through a `NEXT_LOCALE` cookie and typed dictionaries in `lib/i18n/dictionaries/`. UI text is never hard-coded.
+- Tests: Vitest for unit tests (`npm test`) and Playwright for end-to-end tests (`npm run test:e2e`) against a local Supabase.
+
+## Decisions
+
+### 8 December 2026: sign-up runs on Supabase, behind a services layer
+
+In October 2026 the plan was a standalone Fastify API on plain Postgres. That code was never built, so sign-up is finished on the existing Next.js + Supabase setup instead.
+
+To keep the option of moving to Fastify later:
+
+- Domain logic (state transitions, permission checks, audit logging) lives in `lib/server/`. Server Actions only parse input, call a service and map the result.
+- External services sit behind adapters: `Mailer`, `SmsSender`, `DocumentStore`. Each has a dev implementation that costs nothing.
+- Services receive their dependencies (database client, adapters, clock) as arguments so they can be unit-tested.
+
+### 8 December 2026: sign-up scope
+
+- Two starting paths: Secretary-first and MD-first. Other directors are invited after the company goes live (later phase).
+- Roles are claims until proved. A claim is confirmed only after the other party (MD or Secretary) confirms it and SHOBHA staff approve the documents.
+- Verification is by email code. Phone numbers are collected but stay unverified, and `SmsSender` only logs to the console in development (`SMS_PROVIDER=off`).
+- The MD confirms a Secretary through an emailed link (Secretary-first) or on the dashboard (MD-first).
+- SHOBHA staff review submissions in an internal `/admin` queue.
+
+The onboarding state for a company:
+
+```
+draft -> submitted -> md_confirmed -> under_review -> live
+                                     \-> changes_requested -> submitted
+(any state before live) -> withdrawn
+```
+
+### 8 December 2026: security baseline
+
+- The service role key is used only on the server, and only inside services that check the caller's session and membership first. Client-supplied IDs (company, user) are never trusted.
+- Statutory documents and NID scans live in a private bucket. They are read through signed URLs that expire after a few minutes and are never made public.
+- Invitation and confirmation tokens are stored as SHA-256 hashes, not in plain text, and expire after 7 days.
+- Passwords are never stored in the browser (`sessionStorage`, `localStorage`).
+- Next.js 16 renamed `middleware.ts` to `proxy.ts`, which runs on Node. Proxy only makes optimistic redirects. Real authorisation happens in services and row-level security.
+
+## Open items
+
+- Supabase region and data residency for NID data of Bangladeshi nationals: needs a deliberate choice and qualified legal advice before real users sign up.
+- Production email delivery: Supabase's built-in sender is for testing only. A free-tier SMTP provider is to be chosen closer to launch.
