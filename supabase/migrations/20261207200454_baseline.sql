@@ -1,3 +1,7 @@
+-- Baseline: the schema from supabase/schema.sql as it stood on 8 December 2026.
+-- Kept unchanged so a hosted project built from that file can be marked as
+-- already applied. All changes go in later migrations.
+
 -- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 

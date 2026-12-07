@@ -9,7 +9,10 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:reset": "supabase db reset --no-seed",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types --lang typescript --schema public --output-format text > lib/types/database.types.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",

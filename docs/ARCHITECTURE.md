@@ -7,7 +7,20 @@ Decisions are recorded here with the date they were made. Newer entries override
 - Next.js 16 (App Router) with Server Actions, React 19, Tailwind CSS 4.
 - Supabase: Postgres, Auth, Storage. Free tier only until the founders raise investment (no paid plans or per-use APIs).
 - English and Bangla through a `NEXT_LOCALE` cookie and typed dictionaries in `lib/i18n/dictionaries/`. UI text is never hard-coded.
-- Tests: Vitest for unit tests (`npm test`) and Playwright for end-to-end tests (`npm run test:e2e`) against a local Supabase.
+- Tests: Vitest for unit tests (`npm test`), pgTAP for database rules (`npm run db:test`) and Playwright for end-to-end tests (`npm run test:e2e`) against a local Supabase.
+
+## Local development
+
+Needs Docker Desktop and the Supabase CLI (`brew install supabase/tap/supabase`).
+
+```bash
+supabase start        # local Postgres, Auth, Storage and a mail catcher
+npm run db:reset      # rebuild the local database from migrations (deletes local data)
+npm run db:test       # database security tests
+npm run db:types      # regenerate lib/types/database.types.ts after a migration
+```
+
+Never push migrations to the hosted project without reviewing a `supabase db push --dry-run` first.
 
 ## Decisions
 
@@ -29,13 +42,28 @@ To keep the option of moving to Fastify later:
 - The MD confirms a Secretary through an emailed link (Secretary-first) or on the dashboard (MD-first).
 - SHOBHA staff review submissions in an internal `/admin` queue.
 
-The onboarding state for a company:
+The onboarding state for a company is held in `onboarding_applications.state`:
 
 ```
-draft -> submitted -> md_confirmed -> under_review -> live
-                                     \-> changes_requested -> submitted
-(any state before live) -> withdrawn
+draft -> awaiting_md_confirmation -> under_review -> approved (company goes live)
+                                         |   ^
+                                         v   |
+                                   changes_requested
+under_review -> rejected
+(any state before approved) -> withdrawn
 ```
+
+Resubmitting after `changes_requested` returns to `under_review`, because the MD has already confirmed the Secretary. A company has at most one open application. After `rejected` or `withdrawn` a new one can be started.
+
+### 8 December 2026: database access model
+
+- Schema changes are migrations in `supabase/migrations/`, created with `supabase migration new`. `supabase/schema.sql` was retired; its content is the `baseline` migration.
+- `company_members` holds who has which role in which company (`claimed`, `confirmed`, `revoked`). `users.company_id` is deprecated and is removed when the old dashboards go.
+- Signed-in users can only read, and only rows for companies they belong to. There are no insert, update or delete policies: every write goes through a server-side service that checks the caller first.
+- Policies use `SECURITY DEFINER` helpers in a `private` schema (not exposed through the Data API) to avoid policies querying their own table.
+- `invitations.token_hash` is hidden from signed-in users with column privileges.
+- `audit_logs` has no foreign keys, so history outlives deleted records.
+- Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
 ### 8 December 2026: security baseline
 
