@@ -1,7 +1,7 @@
 -- Security rules for the sign-up flow (migration signup_flow).
 -- Run with: supabase test db
 BEGIN;
-SELECT plan(19);
+SELECT plan(20);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the table owner, bypassing RLS)
@@ -75,6 +75,14 @@ SELECT throws_ok(
       WHERE id = '00000000-0000-0000-0000-0000000a0a0a'$$,
     '23514', NULL,
     'an application cannot reach review without MD confirmation'
+);
+
+SELECT lives_ok(
+    $$UPDATE public.onboarding_applications SET state = 'withdrawn', withdrawn_at = NOW()
+      WHERE id = '00000000-0000-0000-0000-0000000a0a0a';
+      UPDATE public.onboarding_applications SET state = 'draft', withdrawn_at = NULL
+      WHERE id = '00000000-0000-0000-0000-0000000a0a0a'$$,
+    'a draft can be withdrawn before it was ever submitted'
 );
 
 -- ---------------------------------------------------------------------------

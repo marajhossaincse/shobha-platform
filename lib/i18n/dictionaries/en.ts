@@ -448,6 +448,24 @@ export const en = {
     other: 'Other',
   },
 
+  // Field errors from lib/validations (ValidationCode). Shared by every form.
+  validation: {
+    required: 'This field is required',
+    tooLong: 'This is too long',
+    emailInvalid: 'Enter a valid email address',
+    mobileInvalid: 'Enter a valid Bangladesh mobile number, for example 01712345678',
+    passwordWeak: 'Password does not meet all the rules',
+    passwordsMismatch: 'Passwords do not match',
+    mustAgree: 'You must agree to the terms',
+    mustConfirm: 'Please confirm this to continue',
+    rjscInvalid: 'Enter the RJSC registration number as shown on the certificate',
+    dateInvalid: 'Enter a valid date',
+    dateInFuture: 'The date cannot be in the future',
+    choiceInvalid: 'Choose one of the options',
+    sameAsOwnEmail: "Enter the other person's email, not your own",
+    codeInvalid: 'Enter the 6-digit code',
+  },
+
   // Translations for known error codes from Supabase Auth and our own Server
   // Actions. The English text matches the message the server already sends.
   // Codes whose server message varies (e.g. weak_password) are left out on
@@ -460,6 +478,17 @@ export const en = {
     invalid_invitation: 'Invalid or expired invitation',
     user_creation_failed: 'User creation failed',
     missing_fields: 'Missing required fields',
+    // Service errors (lib/server/result.ts, ServiceErrorCode).
+    invalid_input: 'Please check the highlighted fields',
+    unauthenticated: 'Please sign in again',
+    forbidden: "You don't have permission to do this",
+    not_found: 'We could not find what you were looking for',
+    invalid_state: 'This step is no longer available. Refresh the page to see the latest status',
+    conflict: 'Someone else changed this at the same time. Refresh and try again',
+    rate_limited: 'Too many attempts. Please wait a little and try again',
+    expired: 'This link or code has expired',
+    company_exists: 'This company is already on SHOBHA',
+    internal: 'Something went wrong on our side. Please try again',
   },
 }
 

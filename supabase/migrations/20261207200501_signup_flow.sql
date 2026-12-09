@@ -114,7 +114,8 @@ CREATE TABLE onboarding_applications (
     withdrawn_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    CHECK (state = 'draft' OR submitted_at IS NOT NULL),
+    -- A draft can be withdrawn before it was ever submitted.
+    CHECK (state IN ('draft', 'withdrawn') OR submitted_at IS NOT NULL),
     CHECK (state NOT IN ('under_review', 'approved') OR md_confirmed_at IS NOT NULL),
     CHECK (state NOT IN ('changes_requested', 'approved', 'rejected') OR reviewed_at IS NOT NULL),
     CHECK ((state = 'withdrawn') = (withdrawn_at IS NOT NULL))

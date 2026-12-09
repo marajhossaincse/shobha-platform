@@ -65,6 +65,26 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 9 December 2026: server layer
+
+```
+lib/validations/          shared by browser and server (no secrets, no server imports)
+  onboarding.ts           Zod schemas per step; errors are ValidationCode keys of dict.validation
+  password.ts, phone.ts   password rules; Bangladesh mobile numbers stored as +8801XXXXXXXXX
+lib/server/               server only (`import 'server-only'` where it touches secrets)
+  result.ts               ServiceResult; error codes are keys of dict.errors; runService
+  caller.ts               the signed-in user, checked with Supabase Auth
+  supabase/admin.ts       service-role client: only for services, after an authorise() check
+  onboarding/state.ts     application state machine (pure)
+  onboarding/permissions.ts  who may do what, in which state (pure)
+  audit.ts, tokens.ts, deps.ts
+  adapters/               mailer, sms, document-store
+```
+
+- Services never return raw database or provider messages, and log only error type and message (rows may hold personal data).
+- Settings: `MAIL_PROVIDER` (`console` in development, `off` for tests; refused in production until an SMTP provider is chosen), `SMS_PROVIDER` (`off`, the only option for now) and `NEXT_PUBLIC_APP_URL` (base for links in emails, required in production).
+- The state machine and the database CHECK constraints are tested against each other in `tests/onboarding-state.test.ts`.
+
 ### 8 December 2026: security baseline
 
 - The service role key is used only on the server, and only inside services that check the caller's session and membership first. Client-supplied IDs (company, user) are never trusted.
