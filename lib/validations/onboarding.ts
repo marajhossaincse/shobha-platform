@@ -23,6 +23,7 @@ export type ValidationCode =
   | 'choiceInvalid'
   | 'sameAsOwnEmail'
   | 'codeInvalid'
+  | 'codeWrong'
 
 const code = (c: ValidationCode) => ({ error: c })
 
@@ -205,7 +206,7 @@ export type FieldErrors = Record<string, ValidationCode>
 const KNOWN_CODES = new Set<string>([
   'required', 'tooLong', 'emailInvalid', 'mobileInvalid', 'passwordWeak',
   'passwordsMismatch', 'mustAgree', 'mustConfirm', 'rjscInvalid', 'dateInvalid',
-  'dateInFuture', 'choiceInvalid', 'sameAsOwnEmail', 'codeInvalid',
+  'dateInFuture', 'choiceInvalid', 'sameAsOwnEmail', 'codeInvalid', 'codeWrong',
 ] satisfies ValidationCode[])
 
 /** First error per field. Unknown messages (Zod defaults) become `required`. */

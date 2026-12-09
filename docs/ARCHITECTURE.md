@@ -65,6 +65,25 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 10 December 2026: add company (step 3)
+
+- The company search answers only yes or no, for an exact RJSC number (normalised) or an exact name (case-insensitive). It never lists partial matches, so nobody can browse which companies are signing up. A found company stops the flow: the person is told to ask its Secretary or MD for an invitation.
+- `public.start_onboarding` creates the company (`draft`), the starter's membership (`claimed`) and the application (`draft`) in one transaction. Only the service role can execute it.
+- A person has one open application at a time (unique index on `started_by`). Coming back to step 3 edits that company instead of adding another, until the application is submitted.
+- Listed companies are shown as "later" and refused by the server for now.
+
+### 10 December 2026: account and email code (steps 1-2)
+
+- Step 1 calls `supabase.auth.signUp` with the visitor's cookie-bound client and writes our `users` row (status `pending`). Supabase emails a 6-digit code (`supabase/templates/confirmation.html`, English and Bangla). Step 2 verifies it with `verifyOtp` (type `email`), which signs the person in and sets the row to `active`.
+- Between the two steps an httpOnly cookie (`shobha_pending_signup`) holds the email and role only. The password is never stored.
+- Supabase returns `otp_expired` for both wrong and expired codes, so the form says "wrong or expired".
+- Next.js logs Server Action arguments in development by default. That would print passwords and personal details, so `logging.serverFunctions` is off in `next.config.ts`.
+- The proxy keeps signed-out visitors out of steps 3-5, skips steps 1-2 once signed in, and keeps people on their own role's pages. The services still check every action.
+
+**The hosted Supabase project needs the same Auth settings before this goes live** (local values are in `supabase/config.jsonc`): email confirmations on, OTP expiry 600 seconds, minimum password length 10 with letters and digits, 45 seconds between emails, and the confirmation template above. The Site URL must be the production app URL.
+
+Tests: `npm run test:int` runs services against the local stack and reads only `.env.development.local`. `npm run test:e2e` drives the pages in Chromium. Both refuse or fail without the local stack.
+
 ### 9 December 2026: server layer
 
 ```

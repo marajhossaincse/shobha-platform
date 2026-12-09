@@ -112,17 +112,17 @@ export const en = {
     steps: {
       secretary: [
         { title: 'Create your account', subtitle: 'Name, email, mobile, password' },
-        { title: 'Confirm phone and email', subtitle: 'Two one-time codes' },
+        { title: 'Confirm your email', subtitle: 'One-time code' },
         { title: 'Add your company', subtitle: 'Name and RJSC number' },
         { title: 'Authorisation pack', subtitle: '6 documents and your MD' },
-        { title: 'MD confirms, we verify', subtitle: 'SMS link, then our check' },
+        { title: 'MD confirms, we verify', subtitle: 'Email link, then our check' },
       ],
       md: [
         { title: 'Create your account', subtitle: 'Name, email, mobile, password' },
-        { title: 'Confirm phone and email', subtitle: 'Two one-time codes' },
+        { title: 'Confirm your email', subtitle: 'One-time code' },
         { title: 'Add your company', subtitle: 'Name and RJSC number' },
         { title: 'Secretary details', subtitle: 'Name and contact' },
-        { title: 'Invite Secretary', subtitle: 'SMS link to secretary' },
+        { title: 'Invite Secretary', subtitle: 'Email link to the Secretary' },
       ],
     },
 
@@ -152,32 +152,26 @@ export const en = {
       authorised:
         "I am authorised to act as Company Secretary and to upload my company's documents.",
       submit: 'Continue — send my codes',
-      errors: {
-        fullNameRequired: 'Full name is required',
-        emailInvalid: 'Valid email is required',
-        mobileRequired: 'Mobile number is required',
-        passwordsMismatch: 'Passwords do not match',
-        termsRequired: 'You must agree to the terms',
-        authorisationRequired: 'You must confirm authorisation',
-      },
     },
 
     codes: {
-      title: 'Confirm your phone and email',
-      intro: 'We sent two 6-digit codes: one by SMS and one by email. Enter both.',
-      smsTitle: 'Code sent by SMS',
+      title: 'Confirm your email',
+      intro: 'We sent a 6-digit code to your email. Enter it below to show the address is yours.',
       emailTitle: 'Code sent by email',
       sentTo: 'to {destination}',
-      changeNumber: 'Change number',
       changeEmail: 'Change email',
-      phoneConfirmed: 'Phone confirmed',
       waiting: 'Waiting',
-      mismatch: "That code didn't match. {count} tries left.",
       resendIn: 'Resend code in {time}',
+      resend: 'Send a new code',
+      resent: 'New code sent. Check your email.',
       checkSpam: 'Not there? Check spam or promotions.',
+      phoneLaterTitle: 'Mobile number',
+      phoneLater:
+        "We'll confirm your mobile number later, once text messages are switched on. Until then, codes and links come by email.",
       notice:
         'Codes expire in 10 minutes. SHOBHA will never ask you for a code by phone or message.',
       submit: 'Confirm and continue',
+      startAgain: 'Start again',
     },
 
     company: {
@@ -203,6 +197,13 @@ export const en = {
         'We check these details against the Certificate of Incorporation you upload next. Nothing about this company is visible to anyone else until it is verified.',
       duplicateNotice:
         "If your company is already on SHOBHA, it appears in the search above. A company can't be added twice: ask its Secretary or MD to invite you instead.",
+      found:
+        "A company with these details is already on SHOBHA. You can't add it again: ask its Company Secretary or Managing Director to invite you.",
+      searchAgain: 'Search again',
+      editing: 'You can change these details until you submit your application.',
+      namePlaceholder: 'As shown on the certificate',
+      addressPlaceholder: 'House, road, area, city and postcode',
+      listedLater: 'Listed companies can join later.',
       search: 'Search',
       secretarySubmit: 'Continue — upload documents',
       mdSubmit: 'Continue — add Secretary details',
@@ -464,6 +465,7 @@ export const en = {
     choiceInvalid: 'Choose one of the options',
     sameAsOwnEmail: "Enter the other person's email, not your own",
     codeInvalid: 'Enter the 6-digit code',
+    codeWrong: 'That code is wrong or has expired. Check the latest email, or send a new code.',
   },
 
   // Translations for known error codes from Supabase Auth and our own Server

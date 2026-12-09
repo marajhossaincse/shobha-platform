@@ -99,7 +99,7 @@ describe('every error code has text in both languages', () => {
   const validationCodes: ValidationCode[] = [
     'required', 'tooLong', 'emailInvalid', 'mobileInvalid', 'passwordWeak', 'passwordsMismatch',
     'mustAgree', 'mustConfirm', 'rjscInvalid', 'dateInvalid', 'dateInFuture', 'choiceInvalid',
-    'sameAsOwnEmail', 'codeInvalid',
+    'sameAsOwnEmail', 'codeInvalid', 'codeWrong',
   ]
 
   for (const locale of ['en', 'bn'] as const) {

@@ -321,7 +321,11 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "start_onboarding":
+{ Args: { "p_company_type": string,"p_incorporation_date": string,"p_name": string,"p_registered_address": string,"p_registration_number": string,"p_role": Database["public"]['Enums']["user_role"],"p_user_id": string }; Returns: {
+              "application_id": string,"company_id": string
+            }[]
+                           }
           }
           Enums: {
             "account_status": "pending"|"active"|"suspended","application_state": "draft"|"awaiting_md_confirmation"|"under_review"|"changes_requested"|"approved"|"rejected"|"withdrawn","company_status": "draft"|"live"|"suspended","director_status": "current"|"former","document_type": "moa"|"aoa"|"form_xii"|"schedule_x"|"other"|"board_resolution"|"certificate_of_incorporation"|"moa_aoa"|"nid_front"|"nid_back","extraction_status": "pending"|"processing"|"completed"|"failed","field_status": "matched"|"conflict"|"needs_confirmation","invitation_kind": "secretary_invite"|"md_confirmation","membership_status": "claimed"|"confirmed"|"revoked","user_role": "md"|"secretary"|"director"

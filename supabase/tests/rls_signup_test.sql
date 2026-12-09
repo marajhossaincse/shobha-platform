@@ -151,8 +151,9 @@ SELECT results_eq(
 -- ---------------------------------------------------------------------------
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000005f","role":"authenticated"}', true);
 
-SELECT is((SELECT count(*)::INT FROM public.companies), 2, 'staff see every company');
-SELECT is((SELECT count(*)::INT FROM public.onboarding_applications), 1, 'staff see every application');
+-- Counts are limited to this file's fixtures: other tests may have left rows.
+SELECT is((SELECT count(*)::INT FROM public.companies WHERE id IN ('00000000-0000-0000-0000-00000000c0a0', '00000000-0000-0000-0000-00000000c0b0')), 2, 'staff see every company');
+SELECT is((SELECT count(*)::INT FROM public.onboarding_applications WHERE company_id IN ('00000000-0000-0000-0000-00000000c0a0', '00000000-0000-0000-0000-00000000c0b0')), 1, 'staff see every application');
 
 -- ---------------------------------------------------------------------------
 -- Anonymous visitor
@@ -174,8 +175,8 @@ SELECT is(
 );
 
 SELECT ok(
-    (SELECT count(*) = 3 FROM public.company_members)
-    AND (SELECT state = 'draft' FROM public.onboarding_applications),
+    (SELECT count(*) = 3 FROM public.company_members WHERE company_id IN ('00000000-0000-0000-0000-00000000c0a0', '00000000-0000-0000-0000-00000000c0b0'))
+    AND (SELECT state = 'draft' FROM public.onboarding_applications WHERE id = '00000000-0000-0000-0000-0000000a0a0a'),
     'browser cannot change memberships or application state'
 );
 

@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "db:reset": "supabase db reset --no-seed",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types --lang typescript --schema public --output-format text > lib/types/database.types.ts.tmp && mv lib/types/database.types.ts.tmp lib/types/database.types.ts || (rm -f lib/types/database.types.ts.tmp; exit 1)"
+    "db:types": "supabase gen types --lang typescript --schema public --output-format text > lib/types/database.types.ts.tmp && mv lib/types/database.types.ts.tmp lib/types/database.types.ts || (rm -f lib/types/database.types.ts.tmp; exit 1)",
+    "test:int": "vitest run --config vitest.integration.config.mts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",

@@ -1,0 +1,74 @@
+'use server'
+
+import { getLocale } from '@/lib/i18n/server'
+import { createClient } from '@/lib/supabase/server'
+import { getCaller } from '@/lib/server/caller'
+import { createAccount, resendEmailCode, verifyEmailCode } from '@/lib/server/onboarding/account'
+import { saveCompany, searchCompany } from '@/lib/server/onboarding/company'
+import {
+  clearPendingSignup,
+  getPendingSignup,
+  setPendingSignup,
+} from '@/lib/server/onboarding/pending-signup'
+import { fail, ok, runService, type ServiceResult } from '@/lib/server/result'
+import { getAdminClient } from '@/lib/server/supabase/admin'
+
+// Server Actions for the onboarding steps. Each one parses nothing
+// itself: the services validate input and decide what is allowed.
+
+type Next = { next: string }
+
+export async function createAccountAction(input: unknown): Promise<ServiceResult<Next>> {
+  return runService('createAccount', async () => {
+    const result = await createAccount(
+      { db: getAdminClient(), auth: await createClient() },
+      input,
+      await getLocale()
+    )
+    if (!result.ok) return result
+
+    await setPendingSignup(result.data)
+    return ok({ next: `/onboarding/${result.data.role}/step2` })
+  })
+}
+
+export async function verifyEmailCodeAction(input: unknown): Promise<ServiceResult<Next>> {
+  return runService('verifyEmailCode', async () => {
+    const pending = await getPendingSignup()
+    if (!pending) return fail('expired')
+
+    const result = await verifyEmailCode(
+      { db: getAdminClient(), auth: await createClient() },
+      pending.email,
+      input
+    )
+    if (!result.ok) return result
+
+    await clearPendingSignup()
+    return ok({ next: `/onboarding/${result.data.role}/step3` })
+  })
+}
+
+export async function resendEmailCodeAction(): Promise<ServiceResult<void>> {
+  return runService('resendEmailCode', async () => {
+    const pending = await getPendingSignup()
+    if (!pending) return fail('expired')
+    return resendEmailCode({ auth: await createClient() }, pending.email)
+  })
+}
+
+export async function searchCompanyAction(query: unknown): Promise<ServiceResult<{ exists: boolean }>> {
+  return runService('searchCompany', async () => {
+    const db = getAdminClient()
+    return searchCompany(db, await getCaller(db), query)
+  })
+}
+
+export async function saveCompanyAction(input: unknown): Promise<ServiceResult<Next>> {
+  return runService('saveCompany', async () => {
+    const db = getAdminClient()
+    const result = await saveCompany(db, await getCaller(db), input)
+    if (!result.ok) return result
+    return ok({ next: `/onboarding/${result.data.role}/step4` })
+  })
+}
