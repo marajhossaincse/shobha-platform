@@ -1,31 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { Caller } from '@/lib/server/caller'
 import { getCurrentApplication } from '@/lib/server/onboarding/application'
 import { companyExists, saveCompany, searchCompany } from '@/lib/server/onboarding/company'
 import { getAdminClient } from '@/lib/server/supabase/admin'
-import { uniqueEmail } from './helpers'
+import { confirmedUser } from './users'
 
 const db = getAdminClient()
-
-/** A confirmed user who finished steps 1-2, as the server would see them. */
-async function confirmedUser(role: 'secretary' | 'md'): Promise<Caller> {
-  const email = uniqueEmail(`co-${role}`)
-  const { data, error } = await db.auth.admin.createUser({
-    email,
-    password: 'Strong-Pass-2026',
-    email_confirm: true,
-  })
-  if (error) throw error
-  const { error: profileError } = await db.from('users').insert({
-    id: data.user.id,
-    email,
-    full_name: 'Test Person',
-    role,
-    account_status: 'active',
-  })
-  if (profileError) throw profileError
-  return { userId: data.user.id, email, emailConfirmed: true, isStaff: false }
-}
 
 let counter = 0
 /** A registration number no earlier test run has used. */

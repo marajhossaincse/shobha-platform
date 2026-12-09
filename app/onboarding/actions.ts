@@ -6,6 +6,14 @@ import { getCaller } from '@/lib/server/caller'
 import { createAccount, resendEmailCode, verifyEmailCode } from '@/lib/server/onboarding/account'
 import { saveCompany, searchCompany } from '@/lib/server/onboarding/company'
 import {
+  confirmUpload,
+  removeDocument,
+  requestUpload,
+  type UploadedDocument,
+} from '@/lib/server/onboarding/documents'
+import { saveMdDetails, submitApplication } from '@/lib/server/onboarding/pack'
+import { getDeps } from '@/lib/server/deps'
+import {
   clearPendingSignup,
   getPendingSignup,
   setPendingSignup,
@@ -70,5 +78,46 @@ export async function saveCompanyAction(input: unknown): Promise<ServiceResult<N
     const result = await saveCompany(db, await getCaller(db), input)
     if (!result.ok) return result
     return ok({ next: `/onboarding/${result.data.role}/step4` })
+  })
+}
+
+// Step 4 (Secretary): the authorisation pack.
+
+export async function requestUploadAction(
+  input: unknown
+): Promise<ServiceResult<{ path: string; token: string }>> {
+  return runService('requestUpload', async () => {
+    const deps = getDeps()
+    return requestUpload(deps, await getCaller(deps.db), input)
+  })
+}
+
+export async function confirmUploadAction(input: unknown): Promise<ServiceResult<UploadedDocument>> {
+  return runService('confirmUpload', async () => {
+    const deps = getDeps()
+    return confirmUpload(deps, await getCaller(deps.db), input)
+  })
+}
+
+export async function removeDocumentAction(input: unknown): Promise<ServiceResult<void>> {
+  return runService('removeDocument', async () => {
+    const deps = getDeps()
+    return removeDocument(deps, await getCaller(deps.db), input)
+  })
+}
+
+export async function saveMdDetailsAction(input: unknown): Promise<ServiceResult<void>> {
+  return runService('saveMdDetails', async () => {
+    const db = getAdminClient()
+    return saveMdDetails(db, await getCaller(db), input)
+  })
+}
+
+export async function submitApplicationAction(input: unknown): Promise<ServiceResult<Next>> {
+  return runService('submitApplication', async () => {
+    const deps = getDeps()
+    const result = await submitApplication(deps, await getCaller(deps.db), input)
+    if (!result.ok) return result
+    return ok({ next: '/onboarding/secretary/step5' })
   })
 }

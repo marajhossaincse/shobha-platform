@@ -246,15 +246,23 @@ export const en = {
       useTemplate: 'Use our template',
       replace: 'Replace',
       upload: 'Upload',
+      uploading: 'Uploading…',
+      remove: 'Remove',
+      nidFront: 'Front',
+      nidBack: 'Back',
+      uploadFailed: 'The upload did not finish. Check your connection and try again.',
+      docsMissing: 'Upload every document before you submit.',
+      mdMissing: "Add the MD's details before you submit.",
       docsSubmit: 'Continue — add MD details',
 
       mdTitle: 'Who is your Managing Director?',
       mdIntro:
-        "The MD confirms that you are the company's Secretary. When you submit, we'll send them a link by SMS.",
+        "The MD confirms that you are the company's Secretary. When you submit, we'll email them a link.",
       mdName: "MD's full name, as in Form XII",
       mdMobile: "MD's mobile number",
       mdMobileHelp: "Their own mobile, not the office line. It can't be your number.",
-      mdEmail: "MD's email (optional)",
+      mdEmail: "MD's email",
+      mdEmailHelp: "We send the confirmation link here. It can't be your email.",
       mdConfirm: 'This person is shown as Managing Director in the Form XII I uploaded.',
       mdSubmit: 'Continue — check and submit',
 
@@ -450,6 +458,13 @@ export const en = {
   },
 
   // Field errors from lib/validations (ValidationCode). Shared by every form.
+  emails: {
+    mdConfirmation: {
+      subject: 'Please confirm {secretary} as Company Secretary of {company}',
+      body:
+        'Dear {md},\n\n{secretary} has asked to manage {company} on SHOBHA as its Company Secretary, and named you as Managing Director.\n\nPlease check the request and confirm or decline it here:\n{link}\n\nThe link works until {expires}. If you do not know about this request, decline it or ignore this email.',
+    },
+  },
   validation: {
     required: 'This field is required',
     tooLong: 'This is too long',
@@ -466,6 +481,9 @@ export const en = {
     sameAsOwnEmail: "Enter the other person's email, not your own",
     codeInvalid: 'Enter the 6-digit code',
     codeWrong: 'That code is wrong or has expired. Check the latest email, or send a new code.',
+    sameAsOwnMobile: "Enter the other person's mobile number, not your own",
+    fileTooBig: 'The file is larger than 10 MB',
+    fileTypeWrong: 'Upload a PDF, JPG or PNG file',
   },
 
   // Translations for known error codes from Supabase Auth and our own Server

@@ -2,11 +2,16 @@
 // bucket. The browser never gets direct access: it receives a one-time signed
 // upload URL, and short-lived signed download URLs for viewing.
 
+import {
+  ALLOWED_UPLOAD_TYPES,
+  DOCUMENT_BUCKET,
+  MAX_UPLOAD_BYTES,
+} from '@/lib/onboarding/pack'
 import type { AdminClient } from '../supabase/admin'
 
-export const DOCUMENT_BUCKET = 'documents'
-export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
-export const ALLOWED_DOCUMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const
+export { DOCUMENT_BUCKET }
+export const MAX_DOCUMENT_BYTES = MAX_UPLOAD_BYTES
+export const ALLOWED_DOCUMENT_TYPES = ALLOWED_UPLOAD_TYPES
 export const DOWNLOAD_URL_TTL_SECONDS = 5 * 60
 
 export type StoredFile = { size: number; contentType: string }
@@ -18,6 +23,8 @@ export interface DocumentStore {
   createDownloadUrl(path: string): Promise<string>
   /** What is stored at the path, or null if nothing is. */
   stat(path: string): Promise<StoredFile | null>
+  /** The file's bytes (files are at most MAX_DOCUMENT_BYTES). */
+  read(path: string): Promise<Uint8Array>
   remove(paths: string[]): Promise<void>
 }
 
@@ -50,6 +57,12 @@ export class SupabaseDocumentStore implements DocumentStore {
     return { size: data.size ?? 0, contentType: data.contentType ?? '' }
   }
 
+  async read(path: string) {
+    const { data, error } = await this.bucket.download(path)
+    if (error) throw error
+    return new Uint8Array(await data.arrayBuffer())
+  }
+
   async remove(paths: string[]) {
     if (paths.length === 0) return
     const { error } = await this.bucket.remove(paths)
@@ -60,6 +73,7 @@ export class SupabaseDocumentStore implements DocumentStore {
 /** In-memory store. For tests. */
 export class MemoryDocumentStore implements DocumentStore {
   readonly files = new Map<string, StoredFile>()
+  readonly bytes = new Map<string, Uint8Array>()
   readonly removed: string[] = []
 
   async createUploadUrl(path: string) {
@@ -74,9 +88,16 @@ export class MemoryDocumentStore implements DocumentStore {
     return this.files.get(path) ?? null
   }
 
+  async read(path: string) {
+    const bytes = this.bytes.get(path)
+    if (!bytes) throw new Error(`No file at ${path}`)
+    return bytes
+  }
+
   async remove(paths: string[]) {
     for (const path of paths) {
       this.files.delete(path)
+      this.bytes.delete(path)
       this.removed.push(path)
     }
   }

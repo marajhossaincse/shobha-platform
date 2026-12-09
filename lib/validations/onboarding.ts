@@ -5,6 +5,12 @@
 // again: the browser's checks are a convenience, not a guarantee.
 
 import * as z from 'zod'
+import {
+  ALLOWED_UPLOAD_TYPES,
+  MAX_UPLOAD_BYTES,
+  PACK_DOCUMENT_TYPES,
+  type PackDocumentType,
+} from '@/lib/onboarding/pack'
 import { failedPasswordRules } from './password'
 import { normaliseBdMobile } from './phone'
 
@@ -24,6 +30,9 @@ export type ValidationCode =
   | 'sameAsOwnEmail'
   | 'codeInvalid'
   | 'codeWrong'
+  | 'sameAsOwnMobile'
+  | 'fileTooBig'
+  | 'fileTypeWrong'
 
 const code = (c: ValidationCode) => ({ error: c })
 
@@ -192,6 +201,36 @@ export function differentPerson(ownEmail: string, otherEmail: string): boolean {
 }
 
 // ---------------------------------------------------------------------------
+// Step 4: document uploads and submission
+// ---------------------------------------------------------------------------
+const packDocumentType = z.enum(
+  PACK_DOCUMENT_TYPES as [PackDocumentType, ...PackDocumentType[]],
+  code('choiceInvalid')
+)
+
+/** Asking for an upload URL: what the browser says it is about to send. */
+export const uploadRequestSchema = z.object({
+  documentType: packDocumentType,
+  contentType: z.enum(ALLOWED_UPLOAD_TYPES, code('fileTypeWrong')),
+  size: z
+    .number(code('fileTooBig'))
+    .int(code('fileTooBig'))
+    .positive(code('fileTooBig'))
+    .max(MAX_UPLOAD_BYTES, code('fileTooBig')),
+})
+
+/** After the upload: which file to record. The server checks the file itself. */
+export const confirmUploadSchema = z.object({
+  documentType: packDocumentType,
+  path: z.string(code('required')).min(1, code('required')).max(300, code('tooLong')),
+  fileName: z.string(code('required')).trim().min(1, code('required')).max(255, code('tooLong')),
+})
+
+export const removeDocumentSchema = z.object({ documentType: packDocumentType })
+
+export const submitSchema = z.object({ declaration: mustBeTrue('mustConfirm') })
+
+// ---------------------------------------------------------------------------
 // Reviews and declines
 // ---------------------------------------------------------------------------
 export const reasonSchema = z.object({
@@ -206,7 +245,7 @@ export type FieldErrors = Record<string, ValidationCode>
 const KNOWN_CODES = new Set<string>([
   'required', 'tooLong', 'emailInvalid', 'mobileInvalid', 'passwordWeak',
   'passwordsMismatch', 'mustAgree', 'mustConfirm', 'rjscInvalid', 'dateInvalid',
-  'dateInFuture', 'choiceInvalid', 'sameAsOwnEmail', 'codeInvalid', 'codeWrong',
+  'dateInFuture', 'choiceInvalid', 'sameAsOwnEmail', 'codeInvalid', 'codeWrong', 'sameAsOwnMobile', 'fileTooBig', 'fileTypeWrong',
 ] satisfies ValidationCode[])
 
 /** First error per field. Unknown messages (Zod defaults) become `required`. */

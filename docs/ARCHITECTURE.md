@@ -65,6 +65,17 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 10 December 2026: Secretary's authorisation pack (step 4)
+
+- Six items, seven files: the NID takes a front and a back (`nid_front`, `nid_back`). The list lives in `lib/onboarding/pack.ts`, shared by browser and server.
+- Uploads: the server picks the storage path and returns a one-time signed upload token; the browser uploads straight to the private bucket; the server then reads the file that arrived, checks its size and its real type from the first bytes, stores its SHA-256, and records it. A file that fails the check is deleted. The browser's file name is shown to people but never used in a path.
+- One current file per document type: uploading again replaces the row and deletes the old file.
+- The Secretary cannot name themselves as MD (same email or mobile is refused). The MD's email is required: it is where the confirmation link goes.
+- Submitting needs every file, the MD's details and the declaration. It moves the application to `awaiting_md_confirmation` only if no one changed it meanwhile, and creates an `md_confirmation` invitation storing only the token's hash.
+- The MD's link is `/onboarding/md/confirm#token=...`. The token is in the URL fragment, so it never reaches server logs or Referer headers; the page (Phase 6) reads it in the browser and posts it to the server.
+- Emails are sent in English and Bangla together, from the dictionaries. In development `MAIL_PROVIDER=console` prints them, link included, to the dev server log.
+- Known gap: a file uploaded but never confirmed (for example, the tab closed mid-upload) stays in the bucket. A clean-up job for unrecorded files is planned for Phase 10.
+
 ### 10 December 2026: add company (step 3)
 
 - The company search answers only yes or no, for an exact RJSC number (normalised) or an exact name (case-insensitive). It never lists partial matches, so nobody can browse which companies are signing up. A found company stops the flow: the person is told to ask its Secretary or MD for an invitation.
