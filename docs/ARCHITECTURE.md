@@ -65,6 +65,16 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 10 December 2026: MD confirmation (Secretary-first path)
+
+- The MD's link opens `/onboarding/md/confirm`. As with invitations, the token moves from the URL fragment to an httpOnly cookie (`shobha_md_confirm`, one day) and leaves the address bar. Both link pages also react if only the fragment changes.
+- With the link alone, the page shows the company and who asked, but no documents. To see the documents (5-minute signed URLs) and confirm, the MD signs in or signs up with the address the link went to, on an MD account. Sign-up prefills that address; after the email code, step 3 sends the MD back to the request while the link is still usable.
+- `public.confirm_md` (service role only), in one transaction: uses up the link, adds the MD as a claimed member, and moves the application to `under_review` with `md_confirmed_at` and `md_confirmed_by`. An MD joins one open application at a time.
+- `public.decline_md` (service role only): whoever holds the link may decline, with a reason and without an account, because the link proves access to the MD's mailbox and declining only stops a request. The application becomes `rejected` with the reason as `review_note`; `reviewed_by` is the MD only if they were signed in with the invited address.
+- The Secretary is emailed either way: "confirmed, SHOBHA checks next" or "declined", with the MD's reason.
+- The Secretary can resend the MD's link (same limits as invitations). Each resend makes a new token, so the earlier link stops working. The button comes with the step 5 page in Phase 7.
+- Known gap: if the Secretary typed the MD's email wrongly, there is no way to correct it yet. Phase 7 adds correcting the MD's details while waiting, and withdrawing.
+
 ### 10 December 2026: MD-first path (MD step 4 and the invitation)
 
 - The MD names the Secretary (name, email, mobile; not the MD's own). This creates a `secretary_invite` invitation storing only the token's hash and emails the link `/onboarding/invite#token=...`.

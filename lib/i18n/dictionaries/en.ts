@@ -326,6 +326,45 @@ export const en = {
       sentTitle: 'Invitation sent',
       sentReplace: 'Sending again replaces the earlier invitation: its link stops working.',
     },
+    mdConfirm: {
+      steps: [
+        { title: 'Your account', subtitle: 'Sign in or sign up' },
+        { title: 'Check the request', subtitle: 'Company and documents' },
+        { title: 'Confirm', subtitle: 'Or decline with a reason' },
+      ],
+      eyebrow: 'Request to confirm',
+      title: 'Confirm {secretary} as Company Secretary',
+      intro: '{secretary} has asked to manage {company} on SHOBHA as its Company Secretary, and named you as Managing Director.',
+      company: 'Company',
+      name: 'Name',
+      rjscNumber: 'RJSC number',
+      type: 'Type',
+      incorporated: 'Incorporated',
+      sentTo: 'This request was sent to {email}. Sign in or create an account with this address to see the documents and confirm.',
+      createAccount: 'Create your account',
+      signIn: 'I already have an account — sign in',
+      documents: 'Documents {secretary} uploaded',
+      view: 'View',
+      declaration: 'I confirm that {secretary} is the Company Secretary of {company} and that its board authorised them to act for the company on SHOBHA.',
+      confirm: 'Confirm {secretary}',
+      wrongEmail: 'You are signed in as {email}, but this request was sent to another address. Sign out and use that address.',
+      notMd: 'This account was created as a Company Secretary. Confirming a Secretary needs a Managing Director account.',
+      busy: 'You are already part of a company that is signing up. Finish or withdraw that first.',
+      signOut: 'Sign out',
+      declineTitle: "Don't recognise this request?",
+      declineIntro: 'Declining stops the request. We tell {secretary} your reason.',
+      declineShow: 'Decline this request',
+      reason: 'Reason',
+      reasonPlaceholder: 'For example: this person is not our Company Secretary',
+      decline: 'Decline request',
+      declinedTitle: 'You declined the request',
+      declined: 'We have told {secretary}. Nothing about {company} is visible on SHOBHA.',
+      opening: 'Opening the request…',
+      invalidTitle: 'This link cannot be used',
+      invalid: 'The link is incomplete, was replaced by a newer one, or the request has already been answered.',
+      expiredTitle: 'This link has expired',
+      expired: 'Confirmation links work for 7 days. Ask the Company Secretary to send it again.',
+    },
     secretaryDetails: {
       title: 'Who is your Company Secretary?',
       intro:
@@ -486,6 +525,16 @@ export const en = {
       subject: '{md} invites you to set up {company} on SHOBHA',
       body:
         'Dear {secretary},\n\n{md}, Managing Director of {company}, has invited you to set up the company on SHOBHA as its Company Secretary.\n\nCreate your account and continue here:\n{link}\n\nUse this email address when you sign up. The link works until {expires}. If you were not expecting this, ignore this email.',
+    },
+    mdConfirmed: {
+      subject: 'Your Managing Director confirmed you for {company}',
+      body:
+        'Dear {secretary},\n\n{md} confirmed you as Company Secretary of {company}. SHOBHA now checks the documents, usually within 1 to 2 working days. We will email you when it is done.\n\nSee where it stands:\n{link}',
+    },
+    mdDeclined: {
+      subject: 'Your Managing Director declined the request for {company}',
+      body:
+        'Dear {secretary},\n\nThe Managing Director did not confirm you as Company Secretary of {company}, so the request has stopped. Their reason:\n\n"{reason}"\n\nIf this is a mistake, speak to your Managing Director and start again on SHOBHA.',
     },
     mdConfirmation: {
       subject: 'Please confirm {secretary} as Company Secretary of {company}',

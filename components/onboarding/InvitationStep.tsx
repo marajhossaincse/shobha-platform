@@ -18,7 +18,11 @@ function tokenFromFragment(): string | null {
   return match ? match[1] : null
 }
 
-const noSubscription = () => () => {}
+// Re-read when only the fragment changes (a link opened again in the same tab).
+const onHashChange = (callback: () => void) => {
+  window.addEventListener('hashchange', callback)
+  return () => window.removeEventListener('hashchange', callback)
+}
 
 export function InvitationStep({
   preview,
@@ -35,7 +39,7 @@ export function InvitationStep({
   const t = dict.onboarding.invitation
   // The server cannot see the fragment; until the browser has checked it,
   // show "opening" rather than "invalid".
-  const token = useSyncExternalStore(noSubscription, tokenFromFragment, () => (hasCookie ? null : 'unknown'))
+  const token = useSyncExternalStore(onHashChange, tokenFromFragment, () => (hasCookie ? null : 'unknown'))
   const opening = token !== null
   const [error, setError] = useState<ServiceErrorCode | null>(null)
   const [accepting, startAccept] = useTransition()
@@ -43,13 +47,13 @@ export function InvitationStep({
   // Hand the link's token to the server (it keeps it in an httpOnly cookie),
   // then take it out of the address bar and history.
   useEffect(() => {
-    const fromLink = tokenFromFragment()
+    const fromLink = token === 'unknown' ? null : token
     if (!fromLink) return
     void openInvitationAction(fromLink).then(() => {
       window.history.replaceState(null, '', window.location.pathname)
       router.refresh()
     })
-  }, [router])
+  }, [token, router])
 
   const canAccept = preview.status === 'valid' && preview.viewer === 'can_accept'
   const steps = buildOnboardingSteps('secretary', canAccept ? 3 : 1, dict)

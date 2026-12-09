@@ -326,6 +326,16 @@ isOneToOne: false
               "application_id": string,"company_id": string
             }[]
                            },
+"confirm_md":
+{ Args: { "p_email": string,"p_token_hash": string,"p_user_id": string }; Returns: {
+              "application_id": string,"company_id": string
+            }[]
+                           },
+"decline_md":
+{ Args: { "p_note": string,"p_token_hash": string,"p_user_id": string }; Returns: {
+              "application_id": string,"company_id": string
+            }[]
+                           },
 "start_onboarding":
 { Args: { "p_company_type": string,"p_incorporation_date": string,"p_name": string,"p_registered_address": string,"p_registration_number": string,"p_role": Database["public"]['Enums']["user_role"],"p_user_id": string }; Returns: {
               "application_id": string,"company_id": string

@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { dictionaries } from '@/lib/i18n/dictionaries'
+import { PACK_DOCUMENT_TYPES as PACK_TYPES } from '@/lib/onboarding/pack'
 import { latestCode, uniqueEmail } from '../tests/integration/helpers'
 
 export const en = dictionaries.en
@@ -60,4 +61,26 @@ export const testFiles = {
     buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]),
   },
   fakePdf: { name: 'not-really.pdf', mimeType: 'application/pdf', buffer: Buffer.from('<html></html>') },
+}
+
+/** Secretary-first, steps 1-4 through the UI, naming `mdEmail` as MD; ends on step 5. */
+export async function secretarySubmits(page: Page, mdEmail: string) {
+  const p = en.onboarding.pack
+  const secretaryEmail = await signUpToStep3(page, 'secretary')
+  await addCompany(page, 'secretary')
+  for (const type of PACK_TYPES) {
+    const slot = page.getByTestId(`slot-${type}`)
+    await slot.locator('input[type=file]').setInputFiles(testFiles.pdf)
+    await expect(slot.getByText(testFiles.pdf.name)).toBeVisible()
+  }
+  await page.getByRole('button', { name: p.docsSubmit }).click()
+  await page.getByLabel(p.mdName).fill('Confirming Director')
+  await page.getByLabel(p.mdMobile).fill('1812-345678')
+  await page.getByLabel(p.mdEmail).fill(mdEmail)
+  await page.getByText(p.mdConfirm).click()
+  await page.getByRole('button', { name: p.mdSubmit }).click()
+  await page.getByText(p.declaration).click()
+  await page.getByRole('button', { name: p.reviewSubmit }).click()
+  await expect(page).toHaveURL(/\/onboarding\/secretary\/step5$/)
+  return secretaryEmail
 }

@@ -3,28 +3,38 @@ import 'server-only'
 import { cookies } from 'next/headers'
 import { looksLikeToken } from '../tokens'
 
-// The invitation link carries its token in the URL fragment. The invitation
-// page reads it once in the browser, hands it to the server, and from then on
-// it lives only in this httpOnly cookie while the Secretary signs up.
+// Emailed links carry their token in the URL fragment. The page reads it once
+// in the browser, hands it to the server, and from then on it lives only in
+// an httpOnly cookie while the person signs up or signs in.
 
-const COOKIE = 'shobha_invite'
 const MAX_AGE_SECONDS = 24 * 60 * 60
 
-export async function setInviteToken(token: string): Promise<void> {
-  ;(await cookies()).set(COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: MAX_AGE_SECONDS,
-  })
+function linkTokenCookie(name: string) {
+  return {
+    async set(token: string): Promise<void> {
+      ;(await cookies()).set(name, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        maxAge: MAX_AGE_SECONDS,
+      })
+    },
+    async get(): Promise<string | null> {
+      const value = (await cookies()).get(name)?.value
+      return looksLikeToken(value) ? value : null
+    },
+    async clear(): Promise<void> {
+      ;(await cookies()).delete(name)
+    },
+  }
 }
 
-export async function getInviteToken(): Promise<string | null> {
-  const value = (await cookies()).get(COOKIE)?.value
-  return looksLikeToken(value) ? value : null
-}
+/** MD-first: the Secretary's invitation. */
+export const inviteCookie = linkTokenCookie('shobha_invite')
+/** Secretary-first: the MD's confirmation link. */
+export const mdConfirmCookie = linkTokenCookie('shobha_md_confirm')
 
-export async function clearInviteToken(): Promise<void> {
-  ;(await cookies()).delete(COOKIE)
-}
+export const setInviteToken = inviteCookie.set
+export const getInviteToken = inviteCookie.get
+export const clearInviteToken = inviteCookie.clear

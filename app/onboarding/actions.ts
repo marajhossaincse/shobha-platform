@@ -14,11 +14,21 @@ import {
 import { saveMdDetails, submitApplication } from '@/lib/server/onboarding/pack'
 import {
   acceptSecretaryInvitation,
-  INVITE_PATH,
   inviteSecretary,
   resendSecretaryInvitation,
 } from '@/lib/server/onboarding/invitations'
-import { clearInviteToken, getInviteToken, setInviteToken } from '@/lib/server/onboarding/invite-cookie'
+import {
+  clearInviteToken,
+  getInviteToken,
+  mdConfirmCookie,
+  setInviteToken,
+} from '@/lib/server/onboarding/invite-cookie'
+import {
+  confirmMd,
+  declineMd,
+  mdDocumentUrl,
+  resendMdConfirmation,
+} from '@/lib/server/onboarding/md-confirmation'
 import { looksLikeToken } from '@/lib/server/tokens'
 import { getDeps } from '@/lib/server/deps'
 import {
@@ -61,8 +71,7 @@ export async function verifyEmailCodeAction(input: unknown): Promise<ServiceResu
     if (!result.ok) return result
 
     await clearPendingSignup()
-    // An invited Secretary goes back to the invitation to accept it.
-    if (result.data.role === 'secretary' && (await getInviteToken())) return ok({ next: INVITE_PATH })
+    // Step 3 sends anyone who came from a still-usable emailed link back to it.
     return ok({ next: `/onboarding/${result.data.role}/step3` })
   })
 }
@@ -166,5 +175,48 @@ export async function acceptInvitationAction(): Promise<ServiceResult<Next>> {
     if (!result.ok) return result
     await clearInviteToken()
     return ok({ next: '/onboarding/secretary/step4' })
+  })
+}
+
+// Secretary-first path: the MD's confirmation link.
+
+export async function openMdConfirmationAction(token: unknown): Promise<ServiceResult<void>> {
+  return runService('openMdConfirmation', async () => {
+    if (!looksLikeToken(token)) return fail('not_found')
+    await mdConfirmCookie.set(token)
+    return ok(undefined)
+  })
+}
+
+export async function mdDocumentUrlAction(documentType: unknown): Promise<ServiceResult<{ url: string }>> {
+  return runService('mdDocumentUrl', async () => {
+    const deps = getDeps()
+    return mdDocumentUrl(deps, await getCaller(deps.db), await mdConfirmCookie.get(), documentType)
+  })
+}
+
+export async function confirmMdAction(): Promise<ServiceResult<Next>> {
+  return runService('confirmMd', async () => {
+    const deps = getDeps()
+    const result = await confirmMd(deps, await getCaller(deps.db), await mdConfirmCookie.get())
+    if (!result.ok) return result
+    await mdConfirmCookie.clear()
+    return ok({ next: '/onboarding/md/step5' })
+  })
+}
+
+export async function declineMdAction(input: unknown): Promise<ServiceResult<void>> {
+  return runService('declineMd', async () => {
+    const deps = getDeps()
+    const result = await declineMd(deps, await getCaller(deps.db), await mdConfirmCookie.get(), input)
+    if (result.ok) await mdConfirmCookie.clear()
+    return result
+  })
+}
+
+export async function resendMdConfirmationAction(): Promise<ServiceResult<void>> {
+  return runService('resendMdConfirmation', async () => {
+    const deps = getDeps()
+    return resendMdConfirmation(deps, await getCaller(deps.db))
   })
 }
