@@ -45,10 +45,13 @@ export function SecretaryPackStep({
   company,
   initialDocuments,
   initialMd,
+  mdChoseSecretary = false,
 }: {
   company: PackCompany
   initialDocuments: UploadedDocument[]
   initialMd: PackMd | null
+  /** MD-first: the MD invited this Secretary; their details come from the MD's account. */
+  mdChoseSecretary?: boolean
 }) {
   const router = useRouter()
   const { dict, format, number, stepOf } = useI18n()
@@ -65,7 +68,7 @@ export function SecretaryPackStep({
       ? { ...initialMd, mobile: localMobile(initialMd.mobile) }
       : { fullName: '', email: '', mobile: '', namedInFormXii: false }
   )
-  const [mdSaved, setMdSaved] = useState(initialMd !== null)
+  const [mdSaved, setMdSaved] = useState(initialMd !== null && initialMd.namedInFormXii)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<ServiceErrorCode | null>(null)
   const [submitProblems, setSubmitProblems] = useState<string[]>([])
@@ -325,6 +328,24 @@ export function SecretaryPackStep({
         {header(p.mdTitle, p.mdIntro, () => go('documents'))}
         <form onSubmit={saveMd} noValidate className="space-y-6">
           {formError && <FormAlert>{dict.errors[formError]}</FormAlert>}
+          {mdChoseSecretary ? (
+            <div className="border border-slate-200 rounded-xl p-6 space-y-2 text-sm">
+              <p className="text-slate-600 mb-3">{p.mdChoseYou}</p>
+              <div className="flex justify-between gap-4">
+                <span className="text-slate-600">{p.name}</span>
+                <span className="font-medium">{md.fullName}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-slate-600">{p.mobile}</span>
+                <span className="font-medium">+880 {md.mobile}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-slate-600">{p.email}</span>
+                <span className="font-medium break-all">{md.email}</span>
+              </div>
+            </div>
+          ) : (
+          <>
           <FormInput
             label={p.mdName}
             type="text"
@@ -373,6 +394,8 @@ export function SecretaryPackStep({
               error={errorFor('email')}
             />
           </div>
+          </>
+          )}
 
           <div>
             <label className="flex items-start gap-3 cursor-pointer p-4 border-2 border-blue-200 rounded-lg bg-blue-50">

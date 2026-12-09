@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { documentPath, MemoryDocumentStore } from '@/lib/server/adapters/document-store'
-import { mailerFromEnv, MemoryMailer } from '@/lib/server/adapters/mailer'
+import { MailpitMailer, mailerFromEnv, MemoryMailer } from '@/lib/server/adapters/mailer'
 import { DisabledSmsSender, smsSenderFromEnv } from '@/lib/server/adapters/sms'
 import { fail, ok, runService, ServiceError, type ServiceErrorCode } from '@/lib/server/result'
 import { createToken, hashToken, looksLikeToken, tokenExpiry } from '@/lib/server/tokens'
@@ -71,6 +71,9 @@ describe('adapters', () => {
     expect(() => mailerFromEnv({ NODE_ENV: 'production' })).toThrow()
     expect(() => mailerFromEnv({ NODE_ENV: 'development', MAIL_PROVIDER: 'nope' })).toThrow()
     expect(mailerFromEnv({ NODE_ENV: 'production', MAIL_PROVIDER: 'off' })).toBeDefined()
+    expect(() => mailerFromEnv({ NODE_ENV: 'production', MAIL_PROVIDER: 'mailpit' })).toThrow()
+    expect(() => mailerFromEnv({ NODE_ENV: 'development', MAILPIT_URL: 'https://mail.example.com' })).toThrow()
+    expect(mailerFromEnv({ NODE_ENV: 'development' })).toBeInstanceOf(MailpitMailer)
   })
 
   it('memory adapters record what they were given', async () => {

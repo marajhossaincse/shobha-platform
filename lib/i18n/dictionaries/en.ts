@@ -264,6 +264,7 @@ export const en = {
       mdEmail: "MD's email",
       mdEmailHelp: "We send the confirmation link here. It can't be your email.",
       mdConfirm: 'This person is shown as Managing Director in the Form XII I uploaded.',
+      mdChoseYou: 'Your Managing Director invited you, so these are their details from SHOBHA. Check they match the Form XII.',
       mdSubmit: 'Continue — check and submit',
 
       reviewTitle: 'Check and submit',
@@ -304,15 +305,37 @@ export const en = {
       withdraw: 'Withdraw request',
     },
 
+    invitation: {
+      eyebrow: 'Invitation',
+      title: 'Set up {company} on SHOBHA',
+      intro: '{md}, Managing Director of {company}, invited you to join as its Company Secretary.',
+      sentTo: 'The invitation was sent to {email}. Sign up or sign in with this address.',
+      createAccount: 'Create your account',
+      signIn: 'I already have an account — sign in',
+      accept: 'Accept and continue',
+      acceptIntro: 'You are signed in as {email}. Accepting adds you to {company} as Company Secretary. Next, you upload the authorisation pack.',
+      wrongEmail: 'You are signed in as {email}, but this invitation was sent to another address. Sign out and use the invited email.',
+      signOut: 'Sign out',
+      opening: 'Opening your invitation…',
+      invalidTitle: 'This invitation cannot be used',
+      invalid: 'The link is incomplete, was replaced by a newer invitation, or has already been used. Ask the Managing Director to send you a new one.',
+      expiredTitle: 'This invitation has expired',
+      expired: 'Invitation links work for 7 days. Ask the Managing Director to send you a new one.',
+      busy: 'You are already part of a company that is signing up. Finish or withdraw that first.',
+      notSecretary: 'This account was created as a Managing Director. Invitations for Company Secretaries need a Secretary account.',
+      sentTitle: 'Invitation sent',
+      sentReplace: 'Sending again replaces the earlier invitation: its link stops working.',
+    },
     secretaryDetails: {
       title: 'Who is your Company Secretary?',
       intro:
-        "Your Company Secretary will manage compliance documents and board meetings on SHOBHA. We'll send them an invitation link by SMS.",
+        "Your Company Secretary will manage compliance documents and board meetings on SHOBHA. We'll email them an invitation link.",
       fullName: "Secretary's full name",
       fullNamePlaceholder: 'Full name as per official records',
       workEmail: "Secretary's work email",
       mobile: "Secretary's mobile number",
-      mobileHelp: 'Their personal mobile number for receiving the invitation SMS.',
+      mobileHelp: "Their own mobile, not the office line. It can't be your number.",
+      workEmailHelp: "We send the invitation here. It can't be your email.",
       notice:
         'The Secretary will need to upload authorisation documents including the board resolution, Form XII, and incorporation certificate to complete setup.',
       submit: 'Continue — review and send invitation',
@@ -459,6 +482,11 @@ export const en = {
 
   // Field errors from lib/validations (ValidationCode). Shared by every form.
   emails: {
+    secretaryInvite: {
+      subject: '{md} invites you to set up {company} on SHOBHA',
+      body:
+        'Dear {secretary},\n\n{md}, Managing Director of {company}, has invited you to set up the company on SHOBHA as its Company Secretary.\n\nCreate your account and continue here:\n{link}\n\nUse this email address when you sign up. The link works until {expires}. If you were not expecting this, ignore this email.',
+    },
     mdConfirmation: {
       subject: 'Please confirm {secretary} as Company Secretary of {company}',
       body:

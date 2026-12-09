@@ -24,7 +24,7 @@ type Role = 'secretary' | 'md'
 
 const PASSWORD_RULES: PasswordRule[] = ['minLength', 'number', 'capital', 'notNameOrEmail']
 
-export function AccountStep({ role }: { role: Role }) {
+export function AccountStep({ role, initialEmail = '' }: { role: Role; initialEmail?: string }) {
   const router = useRouter()
   const i18n = useI18n()
   const { dict, rich, stepOf } = i18n
@@ -33,7 +33,7 @@ export function AccountStep({ role }: { role: Role }) {
 
   const [form, setForm] = useState({
     fullName: '',
-    email: '',
+    email: initialEmail,
     mobile: '',
     password: '',
     confirmPassword: '',

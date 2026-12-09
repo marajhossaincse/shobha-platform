@@ -42,3 +42,29 @@ export function mdConfirmationEmail(input: {
     text: `${parts[0].body}\n\n----------\n\n${parts[1].body}\n`,
   }
 }
+
+export function secretaryInviteEmail(input: {
+  to: string
+  secretaryName: string
+  mdName: string
+  companyName: string
+  link: string
+  expiresAt: Date
+}): Email {
+  const parts = (['en', 'bn'] as const).map((locale) => {
+    const t = dictionaries[locale].emails.secretaryInvite
+    const values = {
+      secretary: input.secretaryName,
+      md: input.mdName,
+      company: input.companyName,
+      link: input.link,
+      expires: dhakaDate(input.expiresAt, locale),
+    }
+    return { subject: fill(t.subject, values), body: fill(t.body, values) }
+  })
+  return {
+    to: input.to,
+    subject: parts[0].subject,
+    text: `${parts[0].body}\n\n----------\n\n${parts[1].body}\n`,
+  }
+}

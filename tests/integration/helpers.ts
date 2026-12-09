@@ -37,3 +37,19 @@ export async function emailCount(to: string): Promise<number> {
   const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)
   return ((await res.json()) as { messages?: unknown[] }).messages?.length ?? 0
 }
+
+/** The first link matching `pattern` in the newest email to `to`. */
+export async function latestLink(to: string, pattern: RegExp): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)
+    const list = (await res.json()) as { messages?: { ID: string }[] }
+    const id = list.messages?.[0]?.ID
+    if (id) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string }
+      const link = msg.Text.match(pattern)?.[0]
+      if (link) return link
+    }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error(`No matching link in email to ${to}`)
+}

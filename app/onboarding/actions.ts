@@ -12,6 +12,14 @@ import {
   type UploadedDocument,
 } from '@/lib/server/onboarding/documents'
 import { saveMdDetails, submitApplication } from '@/lib/server/onboarding/pack'
+import {
+  acceptSecretaryInvitation,
+  INVITE_PATH,
+  inviteSecretary,
+  resendSecretaryInvitation,
+} from '@/lib/server/onboarding/invitations'
+import { clearInviteToken, getInviteToken, setInviteToken } from '@/lib/server/onboarding/invite-cookie'
+import { looksLikeToken } from '@/lib/server/tokens'
 import { getDeps } from '@/lib/server/deps'
 import {
   clearPendingSignup,
@@ -53,6 +61,8 @@ export async function verifyEmailCodeAction(input: unknown): Promise<ServiceResu
     if (!result.ok) return result
 
     await clearPendingSignup()
+    // An invited Secretary goes back to the invitation to accept it.
+    if (result.data.role === 'secretary' && (await getInviteToken())) return ok({ next: INVITE_PATH })
     return ok({ next: `/onboarding/${result.data.role}/step3` })
   })
 }
@@ -119,5 +129,42 @@ export async function submitApplicationAction(input: unknown): Promise<ServiceRe
     const result = await submitApplication(deps, await getCaller(deps.db), input)
     if (!result.ok) return result
     return ok({ next: '/onboarding/secretary/step5' })
+  })
+}
+
+// MD-first path.
+
+export async function inviteSecretaryAction(input: unknown): Promise<ServiceResult<Next>> {
+  return runService('inviteSecretary', async () => {
+    const deps = getDeps()
+    const result = await inviteSecretary(deps, await getCaller(deps.db), input)
+    if (!result.ok) return result
+    return ok({ next: '/onboarding/md/step5' })
+  })
+}
+
+export async function resendSecretaryInvitationAction(): Promise<ServiceResult<void>> {
+  return runService('resendSecretaryInvitation', async () => {
+    const deps = getDeps()
+    return resendSecretaryInvitation(deps, await getCaller(deps.db))
+  })
+}
+
+/** The invitation page hands over the token from the link's fragment. */
+export async function openInvitationAction(token: unknown): Promise<ServiceResult<void>> {
+  return runService('openInvitation', async () => {
+    if (!looksLikeToken(token)) return fail('not_found')
+    await setInviteToken(token)
+    return ok(undefined)
+  })
+}
+
+export async function acceptInvitationAction(): Promise<ServiceResult<Next>> {
+  return runService('acceptInvitation', async () => {
+    const db = getAdminClient()
+    const result = await acceptSecretaryInvitation(db, await getCaller(db), await getInviteToken())
+    if (!result.ok) return result
+    await clearInviteToken()
+    return ok({ next: '/onboarding/secretary/step4' })
   })
 }

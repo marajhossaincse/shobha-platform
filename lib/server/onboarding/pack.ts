@@ -51,6 +51,18 @@ export async function saveMdDetails(
   const denied = authorise('edit_md_details', actorFor(caller, current), current.application.state)
   if (denied) return fail(denied)
 
+  // MD-first: the MD invited this Secretary, so the MD's details come from
+  // their own account and stay as they are. Only the Form XII tick is saved.
+  if (current.application.md_confirmed_at) {
+    const { error } = await db
+      .from('onboarding_applications')
+      .update({ md_named_in_form_xii: true })
+      .eq('id', current.application.id)
+      .in('state', ['draft', 'changes_requested'])
+    if (error) throw error
+    return ok(undefined)
+  }
+
   // The Secretary cannot name themselves as MD.
   const md = parsed.data
   const own = await ownContact(db, caller.userId)
@@ -111,36 +123,42 @@ export async function submitApplication(
   const moved = transition({ application, event: 'submit', actorId: caller.userId, now })
   if (!moved.ok) return fail(moved.code)
 
-  // A fresh link for the MD, replacing any earlier one.
+  // Secretary-first: a fresh link for the MD, replacing any earlier one.
+  // MD-first: the MD already chose this Secretary, so no link is needed.
+  const askMd = moved.to === 'awaiting_md_confirmation'
   const { token, hash } = createToken()
   const expiresAt = tokenExpiry(now)
-  const { error: revokeError } = await db
-    .from('invitations')
-    .update({ revoked_at: now.toISOString() })
-    .eq('application_id', application.id)
-    .eq('kind', 'md_confirmation')
-    .is('accepted_at', null)
-    .is('revoked_at', null)
-  if (revokeError) throw revokeError
+  let invitationId: string | null = null
+  if (askMd) {
+    const { error: revokeError } = await db
+      .from('invitations')
+      .update({ revoked_at: now.toISOString() })
+      .eq('application_id', application.id)
+      .eq('kind', 'md_confirmation')
+      .is('accepted_at', null)
+      .is('revoked_at', null)
+    if (revokeError) throw revokeError
 
-  const { data: invitation, error: inviteError } = await db
-    .from('invitations')
-    .insert({
-      kind: 'md_confirmation',
-      role: 'md',
-      company_id: company.id,
-      application_id: application.id,
-      invited_by: caller.userId,
-      email: md.md_email!,
-      full_name: md.md_full_name,
-      phone: md.md_phone,
-      token_hash: hash,
-      expires_at: expiresAt.toISOString(),
-      last_sent_at: now.toISOString(),
-    })
-    .select('id')
-    .single()
-  if (inviteError) throw inviteError
+    const { data: invitation, error: inviteError } = await db
+      .from('invitations')
+      .insert({
+        kind: 'md_confirmation',
+        role: 'md',
+        company_id: company.id,
+        application_id: application.id,
+        invited_by: caller.userId,
+        email: md.md_email!,
+        full_name: md.md_full_name,
+        phone: md.md_phone,
+        token_hash: hash,
+        expires_at: expiresAt.toISOString(),
+        last_sent_at: now.toISOString(),
+      })
+      .select('id')
+      .single()
+    if (inviteError) throw inviteError
+    invitationId = invitation.id
+  }
 
   // Move the application only if nobody else moved it meanwhile.
   const { data: updated, error: updateError } = await db
@@ -151,7 +169,9 @@ export async function submitApplication(
     .select('state')
   if (updateError) throw updateError
   if (updated.length === 0) {
-    await db.from('invitations').update({ revoked_at: now.toISOString() }).eq('id', invitation.id)
+    if (invitationId) {
+      await db.from('invitations').update({ revoked_at: now.toISOString() }).eq('id', invitationId)
+    }
     return fail('invalid_state')
   }
 
@@ -164,7 +184,7 @@ export async function submitApplication(
     details: { to: moved.to },
   })
 
-  if (moved.to === 'awaiting_md_confirmation') {
+  if (askMd) {
     const own = await ownContact(db, caller.userId)
     await mailer.send(
       mdConfirmationEmail({

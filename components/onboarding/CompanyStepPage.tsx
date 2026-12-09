@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { CompanyStep, type CompanyFormValues } from '@/components/onboarding/CompanyStep'
 import { getCaller } from '@/lib/server/caller'
 import { getCurrentApplication } from '@/lib/server/onboarding/application'
+import { getInviteToken } from '@/lib/server/onboarding/invite-cookie'
 import { EDITABLE_STATES } from '@/lib/server/onboarding/state'
 import { getAdminClient } from '@/lib/server/supabase/admin'
 
@@ -14,6 +15,8 @@ export async function CompanyStepPage({ role }: { role: 'secretary' | 'md' }) {
   if (!caller?.emailConfirmed) redirect(`/onboarding/${role}/step1`)
 
   const current = await getCurrentApplication(db, caller.userId)
+  // An invited Secretary joins the MD's company instead of adding one.
+  if (!current && role === 'secretary' && (await getInviteToken())) redirect('/onboarding/invite')
   if (current && current.role !== role) redirect(`/onboarding/${current.role}/step3`)
   // Submitted applications can no longer be edited here.
   if (current && !EDITABLE_STATES.includes(current.application.state)) {

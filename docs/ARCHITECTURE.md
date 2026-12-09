@@ -65,6 +65,16 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 10 December 2026: MD-first path (MD step 4 and the invitation)
+
+- The MD names the Secretary (name, email, mobile; not the MD's own). This creates a `secretary_invite` invitation storing only the token's hash and emails the link `/onboarding/invite#token=...`.
+- Sending again, or inviting someone else, makes a new token: the earlier link stops working. Resends need 60 seconds between them and stop after 5 sends.
+- The invitation page reads the token from the fragment in the browser, hands it to the server (kept in the httpOnly `shobha_invite` cookie for a day) and removes it from the address bar. Sign-up then prefills the invited email, and after the email code the Secretary returns to the invitation to accept.
+- Only the invited address, on a Secretary account, can accept. `public.accept_secretary_invitation` (service role only) does it in one transaction: marks the invitation used, adds the Secretary as a claimed member, and copies the MD's details onto the application with `md_confirmed_at` set, because the MD chose this person. A person joins one open application at a time.
+- The Secretary then uploads the pack. The MD's details are shown read-only; the Secretary only confirms they match the Form XII. Submitting goes straight to `under_review`, with no MD confirmation email.
+- Development email: `MAIL_PROVIDER` defaults to `mailpit` outside production, so invitation and confirmation emails arrive in the same local inbox as the sign-up codes (http://127.0.0.1:54324). The Mailpit mailer refuses non-local addresses, and production must set `MAIL_PROVIDER` explicitly.
+- Email links use `NEXT_PUBLIC_APP_URL`; it must match the address the app is served on.
+
 ### 10 December 2026: Secretary's authorisation pack (step 4)
 
 - Six items, seven files: the NID takes a front and a back (`nid_front`, `nid_back`). The list lives in `lib/onboarding/pack.ts`, shared by browser and server.
@@ -73,7 +83,7 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - The Secretary cannot name themselves as MD (same email or mobile is refused). The MD's email is required: it is where the confirmation link goes.
 - Submitting needs every file, the MD's details and the declaration. It moves the application to `awaiting_md_confirmation` only if no one changed it meanwhile, and creates an `md_confirmation` invitation storing only the token's hash.
 - The MD's link is `/onboarding/md/confirm#token=...`. The token is in the URL fragment, so it never reaches server logs or Referer headers; the page (Phase 6) reads it in the browser and posts it to the server.
-- Emails are sent in English and Bangla together, from the dictionaries. In development `MAIL_PROVIDER=console` prints them, link included, to the dev server log.
+- Emails are sent in English and Bangla together, from the dictionaries. In development they go to the local Mailpit inbox (see the MD-first entry).
 - Known gap: a file uploaded but never confirmed (for example, the tab closed mid-upload) stays in the bucket. A clean-up job for unrecorded files is planned for Phase 10.
 
 ### 10 December 2026: add company (step 3)

@@ -34,6 +34,7 @@ export async function SecretaryPackStepPage() {
       }}
       initialDocuments={await listPackDocuments(db, a.id)}
       initialMd={md}
+      mdChoseSecretary={a.md_confirmed_at !== null}
     />
   )
 }
