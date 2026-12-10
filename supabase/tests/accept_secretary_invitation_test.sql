@@ -73,13 +73,13 @@ SELECT throws_ok(
     $$SELECT * FROM public.accept_secretary_invitation(repeat('c', 64), '00000000-0000-0000-0000-0000000000e1', 'sec-e1@example.test')$$,
     'P0001', 'already_in_application', 'a person joins one open application at a time');
 
--- A submitted application no longer takes a Secretary.
+-- A withdrawn application no longer takes a Secretary.
 UPDATE public.invitations SET email = 'sec-e2@example.test' WHERE token_hash = repeat('c', 64);
 UPDATE public.onboarding_applications SET state = 'withdrawn', withdrawn_at = NOW()
 WHERE started_by = '00000000-0000-0000-0000-0000000000d1';
 SELECT throws_ok(
     $$SELECT * FROM public.accept_secretary_invitation(repeat('c', 64), '00000000-0000-0000-0000-0000000000e2', 'sec-e2@example.test')$$,
-    'P0001', 'invalid_state', 'a closed application cannot be joined');
+    'P0001', 'invitation_invalid', 'withdrawing cancels the invitation, so a closed application cannot be joined');
 SELECT is((SELECT count(*)::INT FROM public.company_members WHERE user_id = '00000000-0000-0000-0000-0000000000e2'), 0,
     'a refused call adds no member');
 

@@ -67,7 +67,7 @@ export const testFiles = {
 export async function secretarySubmits(page: Page, mdEmail: string) {
   const p = en.onboarding.pack
   const secretaryEmail = await signUpToStep3(page, 'secretary')
-  await addCompany(page, 'secretary')
+  const rjsc = await addCompany(page, 'secretary')
   for (const type of PACK_TYPES) {
     const slot = page.getByTestId(`slot-${type}`)
     await slot.locator('input[type=file]').setInputFiles(testFiles.pdf)
@@ -82,5 +82,5 @@ export async function secretarySubmits(page: Page, mdEmail: string) {
   await page.getByText(p.declaration).click()
   await page.getByRole('button', { name: p.reviewSubmit }).click()
   await expect(page).toHaveURL(/\/onboarding\/secretary\/step5$/)
-  return secretaryEmail
+  return { secretaryEmail, rjsc }
 }

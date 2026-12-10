@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { DOCUMENT_BUCKET, PACK_DOCUMENT_TYPES } from '@/lib/onboarding/pack'
-import { SupabaseDocumentStore } from '@/lib/server/adapters/document-store'
 import { MemoryMailer } from '@/lib/server/adapters/mailer'
 import type { Caller } from '@/lib/server/caller'
 import { getCurrentApplication } from '@/lib/server/onboarding/application'
-import { saveCompany } from '@/lib/server/onboarding/company'
-import { confirmUpload, requestUpload } from '@/lib/server/onboarding/documents'
 import {
   confirmMd,
   declineMd,
@@ -13,55 +9,11 @@ import {
   previewMdConfirmation,
   resendMdConfirmation,
 } from '@/lib/server/onboarding/md-confirmation'
-import { saveMdDetails, submitApplication } from '@/lib/server/onboarding/pack'
 import { getAdminClient } from '@/lib/server/supabase/admin'
-import { visitorClient } from './helpers'
+import { deps, PDF, tokenIn, waitingForMd } from './flows'
 import { confirmedUser } from './users'
 
 const db = getAdminClient()
-const documents = new SupabaseDocumentStore(db)
-const PDF = new TextEncoder().encode('%PDF-1.7\n% md confirmation test\n')
-
-function deps(mailer: MemoryMailer, now = () => new Date()) {
-  return { db, documents, mailer, now, appUrl: 'http://localhost:3000' }
-}
-
-const tokenIn = (mailer: MemoryMailer) =>
-  mailer.sent.at(-1)!.text.match(/\/onboarding\/md\/confirm#token=([A-Za-z0-9_-]{43})/)![1]
-
-/** A Secretary-first application, submitted and waiting for this MD. */
-async function waitingForMd() {
-  const secretary = await confirmedUser('secretary')
-  const md = await confirmedUser('md')
-  const mailer = new MemoryMailer()
-  const saved = await saveCompany(db, secretary, {
-    name: `MD Confirm ${Date.now()} Limited`,
-    registrationNumber: `C-${Date.now()}${Math.floor(Math.random() * 1000)}/2017`,
-    incorporationDate: '2017-07-07',
-    companyType: 'private',
-    registeredAddress: 'Dhaka',
-  })
-  if (!saved.ok) throw new Error('setup failed')
-  for (const documentType of PACK_DOCUMENT_TYPES) {
-    const target = await requestUpload(deps(mailer), secretary, {
-      documentType,
-      contentType: 'application/pdf',
-      size: PDF.byteLength,
-    })
-    if (!target.ok) throw new Error(target.code)
-    const { error } = await visitorClient()
-      .storage.from(DOCUMENT_BUCKET)
-      .uploadToSignedUrl(target.data.path, target.data.token, new Blob([PDF], { type: 'application/pdf' }), {
-        contentType: 'application/pdf',
-      })
-    if (error) throw error
-    await confirmUpload(deps(mailer), secretary, { documentType, path: target.data.path, fileName: `${documentType}.pdf` })
-  }
-  await saveMdDetails(db, secretary, { fullName: 'The MD', email: md.email, mobile: '01812345678', namedInFormXii: true })
-  const submitted = await submitApplication(deps(mailer), secretary, { declaration: true })
-  if (!submitted.ok) throw new Error(submitted.code)
-  return { secretary, md, mailer, token: tokenIn(mailer), applicationId: saved.data.applicationId }
-}
 
 describe('Secretary-first: the MD confirms or declines (local Supabase)', () => {
   it('the link alone shows the request but no documents', async () => {

@@ -6,9 +6,12 @@ import { getCaller } from '@/lib/server/caller'
 import { getCurrentApplication } from '@/lib/server/onboarding/application'
 import { openSecretaryInvitation } from '@/lib/server/onboarding/invitations'
 import { getAdminClient } from '@/lib/server/supabase/admin'
+import { connection } from 'next/server'
 
 /** Server part of the MD's step 4: the invitation already sent, if any. */
 export async function InviteSecretaryStepPage() {
+  // Per request: reads the session (cacheComponents needs this said first).
+  await connection()
   const db = getAdminClient()
   const caller = await getCaller(db)
   if (!caller?.emailConfirmed) redirect('/onboarding/md/step1')

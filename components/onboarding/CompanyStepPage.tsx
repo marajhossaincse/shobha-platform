@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { randomUUID } from 'node:crypto'
 import { redirect } from 'next/navigation'
 import { CompanyStep, type CompanyFormValues } from '@/components/onboarding/CompanyStep'
 import { getCaller } from '@/lib/server/caller'
@@ -9,9 +10,12 @@ import { previewInvitation } from '@/lib/server/onboarding/invitations'
 import { previewMdConfirmation } from '@/lib/server/onboarding/md-confirmation'
 import { EDITABLE_STATES } from '@/lib/server/onboarding/state'
 import { getAdminClient } from '@/lib/server/supabase/admin'
+import { connection } from 'next/server'
 
 /** Server part of step 3: loads the company the caller already added, if any. */
 export async function CompanyStepPage({ role }: { role: 'secretary' | 'md' }) {
+  // Per request: reads the clock and the session (cacheComponents needs this said first).
+  await connection()
   const db = getAdminClient()
   const caller = await getCaller(db)
   if (!caller?.emailConfirmed) redirect(`/onboarding/${role}/step1`)
@@ -48,5 +52,8 @@ export async function CompanyStepPage({ role }: { role: 'secretary' | 'md' }) {
       }
     : null
 
-  return <CompanyStep role={role} initial={initial} />
+  // Next keeps a visited page's client state when you navigate back to it.
+  // A new key per server render starts the form from what the server knows
+  // now (after withdrawing, for example, not the old search and details).
+  return <CompanyStep key={randomUUID()} role={role} initial={initial} />
 }

@@ -7,9 +7,12 @@ import { getCurrentApplication } from '@/lib/server/onboarding/application'
 import { listPackDocuments } from '@/lib/server/onboarding/documents'
 import { EDITABLE_STATES } from '@/lib/server/onboarding/state'
 import { getAdminClient } from '@/lib/server/supabase/admin'
+import { connection } from 'next/server'
 
 /** Server part of the Secretary's step 4: the pack as saved so far. */
 export async function SecretaryPackStepPage() {
+  // Per request: reads the session (cacheComponents needs this said first).
+  await connection()
   const db = getAdminClient()
   const caller = await getCaller(db)
   if (!caller?.emailConfirmed) redirect('/onboarding/secretary/step1')

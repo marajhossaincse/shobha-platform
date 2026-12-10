@@ -65,6 +65,17 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 11 December 2026: step 5 status, corrections and withdrawing
+
+- Step 5 shows the person's latest application, open or closed, for either role: who is being waited for, a timeline, any note from the MD or SHOBHA, and the next action (resend, correct, fix the pack, start again, go to the dashboard).
+- Closing an application (withdrawn, declined by the MD, rejected by SHOBHA) releases its draft company. A trigger, `private.on_application_closed`, sets `companies.released_at` and cancels any links still out. Registration numbers are unique only among companies not released (`companies_registration_number_active`), so a closed company can sign up again, and company search ignores released companies. Live companies are never released.
+- Withdrawing: either applicant, any open state, with a second click to confirm. Nothing is deleted. The uploaded files of closed applications stay in storage for now; clean-up is with the Phase 10 storage job.
+- While waiting for the MD, the Secretary can correct the MD's details (new permission `change_md`). The old link stops working and the corrected address gets a new one. This shares the resend pace (60 seconds) and limit (5 links per application).
+- After SHOBHA asks for changes, the Secretary fixes the pack and submits again (`resubmit`). It goes straight back to review; the MD is not asked again.
+- Pages that read the session or the clock call `await connection()` first, as `cacheComponents` requires.
+- Step 3's form gets a new React key on each server render, because Next.js keeps a visited page's client state when you return to it. Without this, "Start again" showed the previous search and company details.
+- Known gaps: no support contact exists yet (the sidebar's "Contact SHOBHA support" link goes nowhere), and the dashboard pages behind "Go to your dashboard" (`/md`, `/secretary`) are the old ones until Phase 9.
+
 ### 10 December 2026: MD confirmation (Secretary-first path)
 
 - The MD's link opens `/onboarding/md/confirm`. As with invitations, the token moves from the URL fragment to an httpOnly cookie (`shobha_md_confirm`, one day) and leaves the address bar. Both link pages also react if only the fragment changes.

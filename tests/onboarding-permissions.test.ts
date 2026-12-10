@@ -62,6 +62,13 @@ describe('onboarding permissions', () => {
     expect(authorise('withdraw', staff, 'draft')).toBe('forbidden')
   })
 
+  it("only the Secretary corrects the MD's details, and only while waiting for the MD", () => {
+    expect(authorise('change_md', secretary, 'awaiting_md_confirmation')).toBeNull()
+    expect(authorise('change_md', md, 'awaiting_md_confirmation')).toBe('forbidden')
+    expect(authorise('change_md', secretary, 'draft')).toBe('invalid_state')
+    expect(authorise('change_md', secretary, 'under_review')).toBe('invalid_state')
+  })
+
   it('either applicant can withdraw an open application, not a closed one', () => {
     expect(authorise('withdraw', secretary, 'under_review')).toBeNull()
     expect(authorise('withdraw', md, 'draft')).toBeNull()

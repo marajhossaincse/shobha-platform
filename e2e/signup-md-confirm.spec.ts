@@ -8,7 +8,7 @@ const fill = (s: string) => s.replace('{secretary}', 'Test Person').replace('{co
 
 test('the MD signs up from the link, checks a document and confirms', async ({ page, browser }) => {
   const mdEmail = uniqueEmail('e2e-md-confirm')
-  const secretaryEmail = await secretarySubmits(page, mdEmail)
+  const { secretaryEmail } = await secretarySubmits(page, mdEmail)
 
   const md = await (await browser.newContext()).newPage()
   await md.goto(await latestLink(mdEmail, LINK))

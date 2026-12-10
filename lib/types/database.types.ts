@@ -21,14 +21,14 @@ export type Database = {
                   ]
                 },"companies": {
                   Row: {
-                    "authorised_capital": number | null,"company_type": string,"created_at": string | null,"created_by": string,"face_value_per_share": number | null,"financial_year": string | null,"id": string,"incorporation_date": string,"logo_url": string | null,"main_objects": string | null,"name": string,"paid_up_capital": number | null,"registered_address": string,"registration_number": string,"status": Database["public"]['Enums']["company_status"] | null,"updated_at": string | null
+                    "authorised_capital": number | null,"company_type": string,"created_at": string | null,"created_by": string,"face_value_per_share": number | null,"financial_year": string | null,"id": string,"incorporation_date": string,"logo_url": string | null,"main_objects": string | null,"name": string,"paid_up_capital": number | null,"registered_address": string,"registration_number": string,"released_at": string | null,"status": Database["public"]['Enums']["company_status"] | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "authorised_capital"?: number | null,"company_type": string,"created_at"?: string | null,"created_by": string,"face_value_per_share"?: number | null,"financial_year"?: string | null,"id"?: string,"incorporation_date": string,"logo_url"?: string | null,"main_objects"?: string | null,"name": string,"paid_up_capital"?: number | null,"registered_address": string,"registration_number": string,"status"?: Database["public"]['Enums']["company_status"] | null,"updated_at"?: string | null
+                    "authorised_capital"?: number | null,"company_type": string,"created_at"?: string | null,"created_by": string,"face_value_per_share"?: number | null,"financial_year"?: string | null,"id"?: string,"incorporation_date": string,"logo_url"?: string | null,"main_objects"?: string | null,"name": string,"paid_up_capital"?: number | null,"registered_address": string,"registration_number": string,"released_at"?: string | null,"status"?: Database["public"]['Enums']["company_status"] | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "authorised_capital"?: number | null,"company_type"?: string,"created_at"?: string | null,"created_by"?: string,"face_value_per_share"?: number | null,"financial_year"?: string | null,"id"?: string,"incorporation_date"?: string,"logo_url"?: string | null,"main_objects"?: string | null,"name"?: string,"paid_up_capital"?: number | null,"registered_address"?: string,"registration_number"?: string,"status"?: Database["public"]['Enums']["company_status"] | null,"updated_at"?: string | null
+                    "authorised_capital"?: number | null,"company_type"?: string,"created_at"?: string | null,"created_by"?: string,"face_value_per_share"?: number | null,"financial_year"?: string | null,"id"?: string,"incorporation_date"?: string,"logo_url"?: string | null,"main_objects"?: string | null,"name"?: string,"paid_up_capital"?: number | null,"registered_address"?: string,"registration_number"?: string,"released_at"?: string | null,"status"?: Database["public"]['Enums']["company_status"] | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     

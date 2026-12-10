@@ -11,7 +11,8 @@ import {
   requestUpload,
   type UploadedDocument,
 } from '@/lib/server/onboarding/documents'
-import { saveMdDetails, submitApplication } from '@/lib/server/onboarding/pack'
+import { changeMdDetails, saveMdDetails, submitApplication } from '@/lib/server/onboarding/pack'
+import { withdrawApplication } from '@/lib/server/onboarding/status'
 import {
   acceptSecretaryInvitation,
   inviteSecretary,
@@ -218,5 +219,21 @@ export async function resendMdConfirmationAction(): Promise<ServiceResult<void>>
   return runService('resendMdConfirmation', async () => {
     const deps = getDeps()
     return resendMdConfirmation(deps, await getCaller(deps.db))
+  })
+}
+
+// Step 5.
+
+export async function changeMdDetailsAction(input: unknown): Promise<ServiceResult<void>> {
+  return runService('changeMdDetails', async () => {
+    const deps = getDeps()
+    return changeMdDetails(deps, await getCaller(deps.db), input)
+  })
+}
+
+export async function withdrawAction(): Promise<ServiceResult<void>> {
+  return runService('withdraw', async () => {
+    const deps = getDeps()
+    return withdrawApplication(deps, await getCaller(deps.db))
   })
 }

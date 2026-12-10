@@ -14,6 +14,7 @@ import type { ServiceDeps } from '../deps'
 import { fail, invalidInput, ok, type ServiceResult } from '../result'
 import type { AdminClient } from '../supabase/admin'
 import { createToken, tokenExpiry } from '../tokens'
+import { MAX_SENDS, RESEND_GAP_SECONDS } from './invitations'
 import { actorFor, getCurrentApplication } from './application'
 import { listPackDocuments } from './documents'
 import { mdConfirmationEmail } from './emails'
@@ -93,12 +94,77 @@ export async function saveMdDetails(
   return ok(undefined)
 }
 
+type MailDeps = Pick<ServiceDeps, 'db' | 'mailer' | 'now' | 'appUrl'>
+
+/**
+ * A fresh confirmation link for the MD, replacing any earlier one. Returns
+ * the plain token for the email; only its hash is stored.
+ */
+async function issueMdConfirmation(
+  db: AdminClient,
+  input: {
+    applicationId: string
+    companyId: string
+    secretaryId: string
+    md: { fullName: string; email: string; phone: string | null }
+    now: Date
+  }
+) {
+  const { token, hash } = createToken()
+  const expiresAt = tokenExpiry(input.now)
+  const { error: revokeError } = await db
+    .from('invitations')
+    .update({ revoked_at: input.now.toISOString() })
+    .eq('application_id', input.applicationId)
+    .eq('kind', 'md_confirmation')
+    .is('accepted_at', null)
+    .is('revoked_at', null)
+  if (revokeError) throw revokeError
+
+  const { data, error } = await db
+    .from('invitations')
+    .insert({
+      kind: 'md_confirmation',
+      role: 'md',
+      company_id: input.companyId,
+      application_id: input.applicationId,
+      invited_by: input.secretaryId,
+      email: input.md.email,
+      full_name: input.md.fullName,
+      phone: input.md.phone,
+      token_hash: hash,
+      expires_at: expiresAt.toISOString(),
+      last_sent_at: input.now.toISOString(),
+    })
+    .select('id')
+    .single()
+  if (error) throw error
+  return { invitationId: data.id, token, expiresAt }
+}
+
+async function sendMdConfirmation(
+  deps: MailDeps,
+  input: { secretaryId: string; md: { fullName: string; email: string }; companyName: string; token: string; expiresAt: Date }
+) {
+  const own = await ownContact(deps.db, input.secretaryId)
+  await deps.mailer.send(
+    mdConfirmationEmail({
+      to: input.md.email,
+      mdName: input.md.fullName,
+      secretaryName: own.full_name,
+      companyName: input.companyName,
+      link: `${deps.appUrl}${MD_CONFIRM_PATH}#token=${input.token}`,
+      expiresAt: input.expiresAt,
+    })
+  )
+}
+
 export async function submitApplication(
-  deps: Pick<ServiceDeps, 'db' | 'mailer' | 'now' | 'appUrl'>,
+  deps: MailDeps,
   caller: Caller | null,
   input: unknown
 ): Promise<ServiceResult<{ state: string }>> {
-  const { db, mailer } = deps
+  const { db } = deps
   const parsed = parseInput(submitSchema, input)
   if (!parsed.ok) return invalidInput(parsed.fieldErrors)
   if (!caller?.emailConfirmed) return fail('unauthenticated')
@@ -106,7 +172,9 @@ export async function submitApplication(
   const current = await getCurrentApplication(db, caller.userId)
   if (!current) return fail('not_found')
   const { application, company } = current
-  const denied = authorise('submit', actorFor(caller, current), application.state)
+  // After SHOBHA asks for changes, the fixed pack is submitted again.
+  const event = application.state === 'changes_requested' ? 'resubmit' : 'submit'
+  const denied = authorise(event, actorFor(caller, current), application.state)
   if (denied) return fail(denied)
 
   // Everything must be there: all files, and the MD's details.
@@ -120,45 +188,21 @@ export async function submitApplication(
   if (Object.keys(errors).length > 0) return invalidInput(errors)
 
   const now = deps.now()
-  const moved = transition({ application, event: 'submit', actorId: caller.userId, now })
+  const moved = transition({ application, event, actorId: caller.userId, now })
   if (!moved.ok) return fail(moved.code)
 
-  // Secretary-first: a fresh link for the MD, replacing any earlier one.
-  // MD-first: the MD already chose this Secretary, so no link is needed.
+  // Secretary-first: the MD gets a link to confirm. MD-first, or a fixed
+  // pack after the MD already confirmed: no link is needed.
   const askMd = moved.to === 'awaiting_md_confirmation'
-  const { token, hash } = createToken()
-  const expiresAt = tokenExpiry(now)
-  let invitationId: string | null = null
-  if (askMd) {
-    const { error: revokeError } = await db
-      .from('invitations')
-      .update({ revoked_at: now.toISOString() })
-      .eq('application_id', application.id)
-      .eq('kind', 'md_confirmation')
-      .is('accepted_at', null)
-      .is('revoked_at', null)
-    if (revokeError) throw revokeError
-
-    const { data: invitation, error: inviteError } = await db
-      .from('invitations')
-      .insert({
-        kind: 'md_confirmation',
-        role: 'md',
-        company_id: company.id,
-        application_id: application.id,
-        invited_by: caller.userId,
-        email: md.md_email!,
-        full_name: md.md_full_name,
-        phone: md.md_phone,
-        token_hash: hash,
-        expires_at: expiresAt.toISOString(),
-        last_sent_at: now.toISOString(),
+  const link = askMd
+    ? await issueMdConfirmation(db, {
+        applicationId: application.id,
+        companyId: company.id,
+        secretaryId: caller.userId,
+        md: { fullName: md.md_full_name!, email: md.md_email!, phone: md.md_phone },
+        now,
       })
-      .select('id')
-      .single()
-    if (inviteError) throw inviteError
-    invitationId = invitation.id
-  }
+    : null
 
   // Move the application only if nobody else moved it meanwhile.
   const { data: updated, error: updateError } = await db
@@ -169,8 +213,8 @@ export async function submitApplication(
     .select('state')
   if (updateError) throw updateError
   if (updated.length === 0) {
-    if (invitationId) {
-      await db.from('invitations').update({ revoked_at: now.toISOString() }).eq('id', invitationId)
+    if (link) {
+      await db.from('invitations').update({ revoked_at: now.toISOString() }).eq('id', link.invitationId)
     }
     return fail('invalid_state')
   }
@@ -178,24 +222,96 @@ export async function submitApplication(
   await writeAudit(db, {
     actorId: caller.userId,
     companyId: company.id,
-    action: 'onboarding.submitted',
+    action: event === 'resubmit' ? 'onboarding.resubmitted' : 'onboarding.submitted',
     table: 'onboarding_applications',
     recordId: application.id,
     details: { to: moved.to },
   })
 
-  if (askMd) {
-    const own = await ownContact(db, caller.userId)
-    await mailer.send(
-      mdConfirmationEmail({
-        to: md.md_email!,
-        mdName: md.md_full_name!,
-        secretaryName: own.full_name,
-        companyName: company.name,
-        link: `${deps.appUrl}${MD_CONFIRM_PATH}#token=${token}`,
-        expiresAt,
-      })
-    )
+  if (link) {
+    await sendMdConfirmation(deps, {
+      secretaryId: caller.userId,
+      md: { fullName: md.md_full_name!, email: md.md_email! },
+      companyName: company.name,
+      token: link.token,
+      expiresAt: link.expiresAt,
+    })
   }
   return ok({ state: moved.to })
+}
+
+/**
+ * While waiting for the MD, the Secretary corrects the MD's details (a
+ * mistyped email, for example). The old link stops working and the MD gets a
+ * new one at the corrected address.
+ */
+export async function changeMdDetails(
+  deps: MailDeps,
+  caller: Caller | null,
+  input: unknown
+): Promise<ServiceResult<void>> {
+  const { db } = deps
+  const parsed = parseInput(mdDetailsSchema, input)
+  if (!parsed.ok) return invalidInput(parsed.fieldErrors)
+  if (!caller?.emailConfirmed) return fail('unauthenticated')
+
+  const current = await getCurrentApplication(db, caller.userId)
+  if (!current) return fail('not_found')
+  const { application, company } = current
+  const denied = authorise('change_md', actorFor(caller, current), application.state)
+  if (denied) return fail(denied)
+
+  const md = parsed.data
+  const own = await ownContact(db, caller.userId)
+  const errors: FieldErrors = {}
+  if (!differentPerson(caller.email, md.email)) errors.email = 'sameAsOwnEmail'
+  if (own.phone && own.phone === md.mobile) errors.mobile = 'sameAsOwnMobile'
+  if (Object.keys(errors).length > 0) return invalidInput(errors)
+
+  // Same pace and limit as resending: this also sends an email.
+  const { data: links, error: linksError } = await db
+    .from('invitations')
+    .select('last_sent_at')
+    .eq('application_id', application.id)
+    .eq('kind', 'md_confirmation')
+    .order('last_sent_at', { ascending: false })
+  if (linksError) throw linksError
+  const now = deps.now()
+  const last = links[0]
+  if (links.length >= MAX_SENDS) return fail('rate_limited')
+  if (last && (now.getTime() - new Date(last.last_sent_at).getTime()) / 1000 < RESEND_GAP_SECONDS) {
+    return fail('rate_limited')
+  }
+
+  const { data: updated, error } = await db
+    .from('onboarding_applications')
+    .update({ md_full_name: md.fullName, md_email: md.email, md_phone: md.mobile, md_named_in_form_xii: true })
+    .eq('id', application.id)
+    .eq('state', 'awaiting_md_confirmation')
+    .select('id')
+  if (error) throw error
+  if (updated.length === 0) return fail('invalid_state')
+
+  const link = await issueMdConfirmation(db, {
+    applicationId: application.id,
+    companyId: company.id,
+    secretaryId: caller.userId,
+    md: { fullName: md.fullName, email: md.email, phone: md.mobile },
+    now,
+  })
+  await writeAudit(db, {
+    actorId: caller.userId,
+    companyId: company.id,
+    action: 'onboarding.md_changed',
+    table: 'onboarding_applications',
+    recordId: application.id,
+  })
+  await sendMdConfirmation(deps, {
+    secretaryId: caller.userId,
+    md: { fullName: md.fullName, email: md.email },
+    companyName: company.name,
+    token: link.token,
+    expiresAt: link.expiresAt,
+  })
+  return ok(undefined)
 }

@@ -20,6 +20,7 @@ export type OnboardingAction =
   | 'view_application'
   | 'edit_company'
   | 'edit_md_details'
+  | 'change_md'
   | 'upload_document'
   | 'submit'
   | 'resubmit'
@@ -46,6 +47,8 @@ const RULES: Record<OnboardingAction, Rule> = {
   // The Secretary names the MD in the Secretary-first path.
   edit_md_details: { who: ['secretary'], states: EDITABLE_STATES },
   upload_document: { who: ['secretary'], states: EDITABLE_STATES },
+  // Correct the MD's details while waiting for them (wrong email, for example).
+  change_md: { who: ['secretary'], states: ['awaiting_md_confirmation'] },
   submit: { who: ['secretary'], states: ['draft'] },
   resubmit: { who: ['secretary'], states: ['changes_requested'] },
 

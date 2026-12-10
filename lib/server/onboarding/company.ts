@@ -28,12 +28,14 @@ export async function companyExists(db: AdminClient, query: string): Promise<boo
     .from('companies')
     .select('id', { count: 'exact', head: true })
     .eq('registration_number', normaliseRjscNumber(trimmed))
+    .is('released_at', null) // closed applications release their company
   // Case-insensitive equality. Escape LIKE wildcards so "%" cannot match everything.
   const escaped = trimmed.replace(/[\\%_]/g, (c) => `\\${c}`)
   const byName = db
     .from('companies')
     .select('id', { count: 'exact', head: true })
     .ilike('name', escaped)
+    .is('released_at', null)
 
   const [numberResult, nameResult] = await Promise.all([byNumber, byName])
   if (numberResult.error) throw numberResult.error
