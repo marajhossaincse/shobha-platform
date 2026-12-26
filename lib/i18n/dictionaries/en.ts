@@ -19,6 +19,8 @@ export const en = {
     later: 'later',
     signIn: 'Sign in',
     signOut: 'Sign out',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     needHelp: 'Need help?',
     contactSupport: 'Contact SHOBHA support',
     edit: 'Edit',
@@ -47,16 +49,8 @@ export const en = {
     suspended: 'Suspended',
   },
 
-  extractionStatus: {
-    pending: 'pending',
-    processing: 'processing',
-    completed: 'completed',
-    failed: 'failed',
-  },
-
   landing: {
     nav: {
-      howItWorks: 'How it works',
       whoItsFor: "Who it's for",
       security: 'Security',
     },
@@ -96,10 +90,7 @@ export const en = {
     },
     footer: {
       copyright: '© 2026 SHOBHA · Made in Bangladesh',
-      about: 'About',
       contact: 'Contact',
-      terms: 'Terms',
-      privacy: 'Privacy',
     },
   },
 
@@ -424,9 +415,6 @@ export const en = {
     email: 'Email Address',
     emailPlaceholder: 'you@company.com',
     password: 'Password',
-    fullName: 'Full Name',
-    fullNamePlaceholder: 'Your full name',
-    minPasswordPlaceholder: 'Minimum 6 characters',
     login: {
       title: 'Sign in to your account',
       passwordPlaceholder: 'Your password',
@@ -435,105 +423,17 @@ export const en = {
       createAccount: 'Create an account',
       failed: 'An error occurred during login',
     },
-    signup: {
-      title: 'Create Your Account',
-      subtitle: 'Managing Director Account Setup',
-      companySection: 'Company Information',
-      companyName: 'Company Name',
-      companyNamePlaceholder: 'Your Company Limited',
-      registrationNumber: 'Registration Number',
-      submit: 'Create Account',
-      submitting: 'Creating account...',
-      failed: 'An error occurred during signup',
-    },
-    invite: {
-      loading: 'Loading...',
-      verifying: 'Verifying invitation...',
-      invalidTitle: 'Invalid Invitation',
-      invalidLink: 'Invalid invitation link',
-      invalidOrExpired: 'Invalid or expired invitation link',
-      title: 'Accept Invitation',
-      invitedTo: "You've been invited to join {company} as a Company Secretary",
-      confirmPassword: 'Confirm Password',
-      confirmPasswordPlaceholder: 'Re-enter password',
-      passwordsMismatch: 'Passwords do not match',
-      passwordTooShort: 'Password must be at least {count} characters',
-      submit: 'Accept & Create Account',
-      submitting: 'Creating account...',
-      failed: 'Failed to accept invitation',
-    },
   },
 
   dashboard: {
-    welcome: 'Welcome to SHOBHA',
     welcomeName: 'Welcome, {name}',
     companyInfo: 'Company Information',
     companyName: 'Company Name',
     registrationNumber: 'Registration Number',
     status: 'Status',
-    md: {
-      inviteTitle: 'Invite Company Secretary',
-      nextSteps: 'Next Steps',
-      steps: [
-        'Invite your Company Secretary to complete the setup',
-        'Upload company founding documents',
-        'Confirm director information',
-        'Publish company profile',
-      ],
-    },
-    secretary: {
-      uploadTitle: 'Upload Company Documents',
-      uploadIntro:
-        "Upload the company's founding documents (Memorandum, Articles of Association, Form IX, etc.) to extract company information and director details automatically.",
-      uploadedTitle: 'Uploaded Documents',
-      uploadedOn: '{type} • Uploaded {date}',
-      empty: 'No documents uploaded yet',
-    },
-  },
-
-  inviteForm: {
-    emailPlaceholder: 'secretary@company.com',
-    submit: 'Invite Secretary',
-    submitting: 'Inviting...',
-    success: 'Secretary invitation created successfully',
-    failed: 'Failed to send invitation',
-    shareLink: 'Share this invitation link with your secretary:',
-    copy: 'Copy',
-    copied: 'Link copied to clipboard!',
-  },
-
-  uploadForm: {
-    documentType: 'Document Type',
-    selectType: 'Select document type',
-    types: {
-      memorandum: 'Memorandum of Association',
-      articles: 'Articles of Association',
-      form_ix: 'Form IX (Incorporation Certificate)',
-      form_xii: 'Form XII (Directors List)',
-      other: 'Other Document',
-    },
-    file: 'Upload File',
-    chooseFile: 'Upload a file',
-    dragDrop: 'or drag and drop',
-    fileRules: 'PDF, PNG, JPG up to 10MB',
-    selected: 'Selected: {name}',
-    submit: 'Upload Document',
-    submitting: 'Uploading...',
-    success: 'Document uploaded successfully! Processing will begin shortly.',
-    failed: 'Failed to upload document',
-    missing: 'Please select a file and document type',
-    badType: 'Only PDF and image files (JPEG, PNG) are allowed',
-    tooLarge: 'File size must be less than 10MB',
-  },
-
-  // Labels for document_type values stored in the database. Values with no
-  // label here are shown as stored.
-  documentTypes: {
-    moa: 'Memorandum of Association',
-    aoa: 'Articles of Association',
-    form_xii: 'Form XII',
-    schedule_x: 'Schedule X',
-    other: 'Other',
+    nextTitle: 'What comes next',
+    nextBody:
+      'Your company is verified. The company profile, directors and meetings will open here as we add them.',
   },
 
   // Field errors from lib/validations (ValidationCode). Shared by every form.
@@ -589,9 +489,6 @@ export const en = {
     email_exists: 'A user with this email address has already been registered',
     user_already_exists: 'User already registered',
     email_not_confirmed: 'Email not confirmed',
-    invalid_invitation: 'Invalid or expired invitation',
-    user_creation_failed: 'User creation failed',
-    missing_fields: 'Missing required fields',
     // Service errors (lib/server/result.ts, ServiceErrorCode).
     invalid_input: 'Please check the highlighted fields',
     unauthenticated: 'Please sign in again',

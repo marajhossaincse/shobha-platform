@@ -65,6 +65,15 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 27 December 2026: old sign-up removed, one place decides where people go
+
+- Removed the first version of sign-up: `/auth/signup`, `/auth/accept-invite`, the actions behind them, and the old dashboard upload and invite forms. Those actions used the service role key without checking the caller. `/onboarding` is the only way to create an account.
+- `lib/server/onboarding/home.ts` (`homePath`) decides where a signed-in person belongs: their dashboard only when the company is live, otherwise the onboarding page for where their application stands. `/dashboard` applies it. Sign-in and the proxy both send people there.
+- `/md` and `/secretary` open only for a live company, and read it through `company_members`. `users.company_id` is no longer read or written by the app; the column can be dropped in a later migration. So can `invitations.token`, which only the old invitation page used.
+- Signing out is POST only and answers with a 303. The proxy used to redirect signed-in people away from `/auth/signout`, so it never ran.
+- `/` redirects to `/onboarding`.
+- Support links show only when `NEXT_PUBLIC_SUPPORT_EMAIL` is set. The Terms and Privacy Policy are plain text at sign-up until those pages exist; they are needed before real users sign up.
+
 ### 11 December 2026: step 5 status, corrections and withdrawing
 
 - Step 5 shows the person's latest application, open or closed, for either role: who is being waited for, a timeline, any note from the MD or SHOBHA, and the next action (resend, correct, fix the pack, start again, go to the dashboard).

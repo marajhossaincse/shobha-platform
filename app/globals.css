@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
+  /* SHOBHA has a light design only. This keeps form fields, autofill and
+     scrollbars light too when the device is in dark mode. */
+  color-scheme: light;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a; /* slate-900, the headings' colour */
 }
 
 @theme inline {
@@ -10,13 +13,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), var(--font-bengali);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

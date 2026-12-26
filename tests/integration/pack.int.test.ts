@@ -23,7 +23,7 @@ function deps(mailer = new MemoryMailer()) {
 }
 
 async function startedSecretary() {
-  const secretary = await confirmedUser('secretary', { phone: `+88017${Date.now() % 100_000_000}`.slice(0, 14) })
+  const secretary = await confirmedUser('secretary', { phone: `+88017${String(Date.now()).slice(-8)}` })
   const saved = await saveCompany(db, secretary, {
     name: `Pack Test ${Date.now()} Limited`,
     registrationNumber: `C-${Date.now()}${Math.floor(Math.random() * 1000)}/2021`,

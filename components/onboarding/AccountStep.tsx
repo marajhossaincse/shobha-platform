@@ -27,7 +27,7 @@ const PASSWORD_RULES: PasswordRule[] = ['minLength', 'number', 'capital', 'notNa
 export function AccountStep({ role, initialEmail = '' }: { role: Role; initialEmail?: string }) {
   const router = useRouter()
   const i18n = useI18n()
-  const { dict, rich, stepOf } = i18n
+  const { dict, format, stepOf } = i18n
   const a = dict.onboarding.account
   const v = dict.validation
 
@@ -244,18 +244,8 @@ export function AccountStep({ role, initialEmail = '' }: { role: Role; initialEm
                 className="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
               />
               <span className="text-sm text-slate-700">
-                {rich(a.agreeTerms, {
-                  terms: (
-                    <a href="#" className="text-blue-600 hover:underline">
-                      {a.terms}
-                    </a>
-                  ),
-                  privacy: (
-                    <a href="#" className="text-blue-600 hover:underline">
-                      {a.privacyPolicy}
-                    </a>
-                  ),
-                })}
+                {/* Plain text until the Terms and Privacy Policy pages exist. */}
+                {format(a.agreeTerms, { terms: a.terms, privacy: a.privacyPolicy })}
               </span>
             </label>
             {fieldErrors.agreedToTerms && (

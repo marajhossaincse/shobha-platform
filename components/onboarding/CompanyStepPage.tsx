@@ -5,9 +5,7 @@ import { redirect } from 'next/navigation'
 import { CompanyStep, type CompanyFormValues } from '@/components/onboarding/CompanyStep'
 import { getCaller } from '@/lib/server/caller'
 import { getCurrentApplication } from '@/lib/server/onboarding/application'
-import { getInviteToken, mdConfirmCookie } from '@/lib/server/onboarding/invite-cookie'
-import { previewInvitation } from '@/lib/server/onboarding/invitations'
-import { previewMdConfirmation } from '@/lib/server/onboarding/md-confirmation'
+import { usableLinkPath } from '@/lib/server/onboarding/link-path'
 import { EDITABLE_STATES } from '@/lib/server/onboarding/state'
 import { getAdminClient } from '@/lib/server/supabase/admin'
 import { connection } from 'next/server'
@@ -24,17 +22,9 @@ export async function CompanyStepPage({ role }: { role: 'secretary' | 'md' }) {
   // Someone who came from a still-usable emailed link goes back to it instead
   // of adding a company: an invited Secretary joins the MD's company, and an
   // MD asked to confirm a Secretary confirms.
-  if (!current && role === 'secretary') {
-    const token = await getInviteToken()
-    if (token && (await previewInvitation(db, null, token, new Date())).status === 'valid') {
-      redirect('/onboarding/invite')
-    }
-  }
-  if (!current && role === 'md') {
-    const token = await mdConfirmCookie.get()
-    if (token && (await previewMdConfirmation(db, null, token, new Date())).status === 'valid') {
-      redirect('/onboarding/md/confirm')
-    }
+  if (!current) {
+    const link = await usableLinkPath(db, role)
+    if (link) redirect(link)
   }
   if (current && current.role !== role) redirect(`/onboarding/${current.role}/step3`)
   // Submitted applications can no longer be edited here.

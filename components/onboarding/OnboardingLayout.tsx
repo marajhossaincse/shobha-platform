@@ -5,6 +5,7 @@ import { OnboardingStep, UserRole } from '@/lib/types/onboarding'
 import { ProgressTracker } from './ProgressTracker'
 import Image from 'next/image'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { SupportLink, supportEmail } from '@/components/SupportLink'
 import { useI18n } from '@/lib/i18n/I18nProvider'
 
 type OnboardingLayoutProps = {
@@ -47,9 +48,9 @@ export function OnboardingLayout({
           </div>
           <div className="flex items-center gap-6">
             <LanguageSwitcher className="gap-6" />
-            <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+            <SupportLink className="text-sm text-blue-600 hover:text-blue-700 font-medium">
               {dict.common.needHelp}
-            </button>
+            </SupportLink>
           </div>
         </div>
       </header>
@@ -94,14 +95,13 @@ export function OnboardingLayout({
                     </p>
                   </div>
                 </div>
-                <div className="mt-6 pt-6 border-t border-blue-200">
-                  <a
-                    href="#"
-                    className="text-sm text-blue-600 hover:text-blue-700 font-semibold hover:underline"
-                  >
-                    {dict.common.contactSupport}
-                  </a>
-                </div>
+                {supportEmail && (
+                  <div className="mt-6 pt-6 border-t border-blue-200">
+                    <SupportLink className="text-sm text-blue-600 hover:text-blue-700 font-semibold hover:underline">
+                      {dict.common.contactSupport}
+                    </SupportLink>
+                  </div>
+                )}
               </div>
             </div>
           )}

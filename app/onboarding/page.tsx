@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Shield, Users, FileText } from 'lucide-react'
+import { ArrowRight, Shield, FileText } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { SupportLink } from '@/components/SupportLink'
 import { getTranslator } from '@/lib/i18n/server'
 
 export default async function OnboardingLanding() {
@@ -29,15 +30,12 @@ export default async function OnboardingLanding() {
             </div>
           </div>
           <div className="flex items-center gap-6">
-            <Link href="/" className="text-sm text-slate-600 hover:text-slate-900 font-medium">
-              {t.nav.howItWorks}
-            </Link>
-            <Link href="/" className="text-sm text-slate-600 hover:text-slate-900 font-medium">
+            <a href="#who" className="text-sm text-slate-600 hover:text-slate-900 font-medium">
               {t.nav.whoItsFor}
-            </Link>
-            <Link href="/" className="text-sm text-slate-600 hover:text-slate-900 font-medium">
+            </a>
+            <a href="#security" className="text-sm text-slate-600 hover:text-slate-900 font-medium">
               {t.nav.security}
-            </Link>
+            </a>
             <LanguageSwitcher
               className="ml-4"
               buttonClassName="px-3 py-1.5 rounded-lg hover:bg-slate-100"
@@ -67,7 +65,7 @@ export default async function OnboardingLanding() {
         </div>
 
         {/* Role Selection Cards */}
-        <div className="grid md:grid-cols-2 gap-8 mb-16">
+        <div id="who" className="grid md:grid-cols-2 gap-8 mb-16">
           {/* Secretary Card */}
           <Link
             href="/onboarding/secretary/step1"
@@ -145,7 +143,7 @@ export default async function OnboardingLanding() {
         </div>
 
         {/* Security Section */}
-        <div className="bg-white border border-slate-200 rounded-xl p-8">
+        <div id="security" className="bg-white border border-slate-200 rounded-xl p-8">
           <div className="flex items-center gap-3 mb-6">
             <Image
               src="/shobha-logo.svg"
@@ -189,18 +187,7 @@ export default async function OnboardingLanding() {
           <div className="flex items-center justify-between text-sm text-slate-600">
             <div>{t.footer.copyright}</div>
             <div className="flex gap-6">
-              <a href="#" className="hover:text-slate-900">
-                {t.footer.about}
-              </a>
-              <a href="#" className="hover:text-slate-900">
-                {t.footer.contact}
-              </a>
-              <a href="#" className="hover:text-slate-900">
-                {t.footer.terms}
-              </a>
-              <a href="#" className="hover:text-slate-900">
-                {t.footer.privacy}
-              </a>
+              <SupportLink className="hover:text-slate-900">{t.footer.contact}</SupportLink>
             </div>
           </div>
         </div>

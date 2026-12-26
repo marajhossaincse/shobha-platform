@@ -22,6 +22,8 @@ export const bn: Dictionary = {
     later: 'শীঘ্রই',
     signIn: 'সাইন ইন',
     signOut: 'সাইন আউট',
+    showPassword: 'পাসওয়ার্ড দেখুন',
+    hidePassword: 'পাসওয়ার্ড লুকান',
     needHelp: 'সাহায্য লাগবে?',
     contactSupport: 'SHOBHA সাপোর্টে যোগাযোগ করুন',
     edit: 'সম্পাদনা',
@@ -50,16 +52,8 @@ export const bn: Dictionary = {
     suspended: 'স্থগিত',
   },
 
-  extractionStatus: {
-    pending: 'অপেক্ষমাণ',
-    processing: 'প্রক্রিয়াধীন',
-    completed: 'সম্পন্ন',
-    failed: 'ব্যর্থ',
-  },
-
   landing: {
     nav: {
-      howItWorks: 'কীভাবে কাজ করে',
       whoItsFor: 'কাদের জন্য',
       security: 'নিরাপত্তা',
     },
@@ -99,10 +93,7 @@ export const bn: Dictionary = {
     },
     footer: {
       copyright: '© ২০২৬ SHOBHA · বাংলাদেশে তৈরি',
-      about: 'আমাদের সম্পর্কে',
       contact: 'যোগাযোগ',
-      terms: 'শর্তাবলি',
-      privacy: 'গোপনীয়তা',
     },
   },
 
@@ -426,9 +417,6 @@ export const bn: Dictionary = {
     email: 'ইমেইল ঠিকানা',
     emailPlaceholder: 'you@company.com',
     password: 'পাসওয়ার্ড',
-    fullName: 'পূর্ণ নাম',
-    fullNamePlaceholder: 'আপনার পূর্ণ নাম',
-    minPasswordPlaceholder: 'অন্তত ৬টি অক্ষর',
     login: {
       title: 'আপনার অ্যাকাউন্টে সাইন ইন করুন',
       passwordPlaceholder: 'আপনার পাসওয়ার্ড',
@@ -437,103 +425,17 @@ export const bn: Dictionary = {
       createAccount: 'অ্যাকাউন্ট খুলুন',
       failed: 'সাইন ইন করার সময় একটি সমস্যা হয়েছে',
     },
-    signup: {
-      title: 'আপনার অ্যাকাউন্ট খুলুন',
-      subtitle: 'ব্যবস্থাপনা পরিচালকের অ্যাকাউন্ট সেটআপ',
-      companySection: 'কোম্পানির তথ্য',
-      companyName: 'কোম্পানির নাম',
-      companyNamePlaceholder: 'Your Company Limited',
-      registrationNumber: 'নিবন্ধন নম্বর',
-      submit: 'অ্যাকাউন্ট খুলুন',
-      submitting: 'অ্যাকাউন্ট খোলা হচ্ছে...',
-      failed: 'সাইন আপ করার সময় একটি সমস্যা হয়েছে',
-    },
-    invite: {
-      loading: 'লোড হচ্ছে...',
-      verifying: 'আমন্ত্রণ যাচাই করা হচ্ছে...',
-      invalidTitle: 'অবৈধ আমন্ত্রণ',
-      invalidLink: 'আমন্ত্রণ লিংকটি সঠিক নয়',
-      invalidOrExpired: 'আমন্ত্রণ লিংকটি সঠিক নয় বা এর মেয়াদ শেষ হয়ে গেছে',
-      title: 'আমন্ত্রণ গ্রহণ করুন',
-      invitedTo: 'আপনাকে {company}-এ কোম্পানি সচিব হিসেবে যোগ দিতে আমন্ত্রণ জানানো হয়েছে',
-      confirmPassword: 'পাসওয়ার্ড নিশ্চিত করুন',
-      confirmPasswordPlaceholder: 'আবার পাসওয়ার্ড লিখুন',
-      passwordsMismatch: 'পাসওয়ার্ড দুটি মেলেনি',
-      passwordTooShort: 'পাসওয়ার্ডে অন্তত {count}টি অক্ষর থাকতে হবে',
-      submit: 'গ্রহণ করে অ্যাকাউন্ট খুলুন',
-      submitting: 'অ্যাকাউন্ট খোলা হচ্ছে...',
-      failed: 'আমন্ত্রণ গ্রহণ করা যায়নি',
-    },
   },
 
   dashboard: {
-    welcome: 'SHOBHA-তে স্বাগতম',
     welcomeName: 'স্বাগতম, {name}',
     companyInfo: 'কোম্পানির তথ্য',
     companyName: 'কোম্পানির নাম',
     registrationNumber: 'নিবন্ধন নম্বর',
     status: 'অবস্থা',
-    md: {
-      inviteTitle: 'কোম্পানি সচিবকে আমন্ত্রণ জানান',
-      nextSteps: 'পরবর্তী ধাপ',
-      steps: [
-        'সেটআপ সম্পন্ন করতে আপনার কোম্পানি সচিবকে আমন্ত্রণ জানান',
-        'কোম্পানির প্রতিষ্ঠাকালীন নথি আপলোড করুন',
-        'পরিচালকদের তথ্য নিশ্চিত করুন',
-        'কোম্পানির প্রোফাইল প্রকাশ করুন',
-      ],
-    },
-    secretary: {
-      uploadTitle: 'কোম্পানির নথি আপলোড করুন',
-      uploadIntro:
-        'কোম্পানির তথ্য ও পরিচালকদের বিবরণ স্বয়ংক্রিয়ভাবে বের করতে কোম্পানির প্রতিষ্ঠাকালীন নথি (সংঘস্মারক, সংঘবিধি, ফর্ম IX ইত্যাদি) আপলোড করুন।',
-      uploadedTitle: 'আপলোড করা নথি',
-      uploadedOn: '{type} • আপলোড: {date}',
-      empty: 'এখনো কোনো নথি আপলোড করা হয়নি',
-    },
-  },
-
-  inviteForm: {
-    emailPlaceholder: 'secretary@company.com',
-    submit: 'সচিবকে আমন্ত্রণ জানান',
-    submitting: 'আমন্ত্রণ পাঠানো হচ্ছে...',
-    success: 'সচিবের আমন্ত্রণ তৈরি হয়েছে',
-    failed: 'আমন্ত্রণ পাঠানো যায়নি',
-    shareLink: 'এই আমন্ত্রণ লিংকটি আপনার সচিবের সঙ্গে শেয়ার করুন:',
-    copy: 'কপি',
-    copied: 'লিংক ক্লিপবোর্ডে কপি হয়েছে!',
-  },
-
-  uploadForm: {
-    documentType: 'নথির ধরন',
-    selectType: 'নথির ধরন বাছাই করুন',
-    types: {
-      memorandum: 'সংঘস্মারক (Memorandum of Association)',
-      articles: 'সংঘবিধি (Articles of Association)',
-      form_ix: 'ফর্ম IX (নিগমন সনদ)',
-      form_xii: 'ফর্ম XII (পরিচালকদের তালিকা)',
-      other: 'অন্যান্য নথি',
-    },
-    file: 'ফাইল আপলোড',
-    chooseFile: 'একটি ফাইল আপলোড করুন',
-    dragDrop: 'অথবা টেনে এনে ছাড়ুন',
-    fileRules: 'PDF, PNG, JPG · সর্বোচ্চ ১০MB',
-    selected: 'নির্বাচিত: {name}',
-    submit: 'নথি আপলোড করুন',
-    submitting: 'আপলোড হচ্ছে...',
-    success: 'নথি আপলোড হয়েছে! শিগগিরই প্রক্রিয়াকরণ শুরু হবে।',
-    failed: 'নথি আপলোড করা যায়নি',
-    missing: 'একটি ফাইল ও নথির ধরন বাছাই করুন',
-    badType: 'শুধু PDF ও ছবি ফাইল (JPEG, PNG) গ্রহণযোগ্য',
-    tooLarge: 'ফাইলের আকার ১০MB-এর কম হতে হবে',
-  },
-
-  documentTypes: {
-    moa: 'সংঘস্মারক',
-    aoa: 'সংঘবিধি',
-    form_xii: 'ফর্ম XII',
-    schedule_x: 'শিডিউল X',
-    other: 'অন্যান্য',
+    nextTitle: 'এরপর যা আসছে',
+    nextBody:
+      'আপনার কোম্পানি যাচাই করা হয়েছে। কোম্পানির প্রোফাইল, পরিচালক ও সভার অংশগুলো তৈরি হলে এখানে খুলবে।',
   },
 
   emails: {
@@ -584,9 +486,6 @@ export const bn: Dictionary = {
     email_exists: 'এই ইমেইল ঠিকানা দিয়ে আগেই একটি অ্যাকাউন্ট খোলা হয়েছে',
     user_already_exists: 'এই ব্যবহারকারী আগেই নিবন্ধিত',
     email_not_confirmed: 'ইমেইল এখনো নিশ্চিত করা হয়নি',
-    invalid_invitation: 'আমন্ত্রণটি সঠিক নয় বা এর মেয়াদ শেষ হয়ে গেছে',
-    user_creation_failed: 'ব্যবহারকারী তৈরি করা যায়নি',
-    missing_fields: 'প্রয়োজনীয় তথ্য অনুপস্থিত',
     invalid_input: 'চিহ্নিত ঘরগুলো দেখে ঠিক করুন',
     unauthenticated: 'অনুগ্রহ করে আবার সাইন ইন করুন',
     forbidden: 'এই কাজটি করার অনুমতি আপনার নেই',

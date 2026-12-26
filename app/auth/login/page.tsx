@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { AuthError, AuthShell } from '@/components/auth/AuthShell'
@@ -29,35 +30,17 @@ export default function LoginPage() {
     try {
       const supabase = createClient()
 
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
+      const { error: authError } = await supabase.auth.signInWithPassword({
         email: formData.email,
         password: formData.password,
       })
 
       if (authError) throw authError
 
-      // Get user role to redirect appropriately
-      const { data: userProfile } = (await supabase
-        .from('users')
-        .select('role')
-        .eq('id', data.user.id)
-        .single()) as any
-
-      // Redirect based on role
-      if (userProfile?.role === 'md') {
-        router.push('/md')
-      } else if (userProfile?.role === 'secretary') {
-        router.push('/secretary')
-      } else if (userProfile?.role === 'director') {
-        router.push('/director')
-      } else {
-        router.push('/dashboard')
-      }
-
-      router.refresh()
-    } catch (err: any) {
-      setError({ code: err?.code, message: err?.message })
-    } finally {
+      // /dashboard sends them to their dashboard or their onboarding step.
+      router.push('/dashboard')
+    } catch (err) {
+      setError(err as ErrorLike)
       setLoading(false)
     }
   }
@@ -97,9 +80,9 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-slate-600">
           {dict.auth.login.noAccount}{' '}
-          <a href="/auth/signup" className="text-blue-600 hover:underline font-semibold">
+          <Link href="/onboarding" className="text-blue-600 hover:underline font-semibold">
             {dict.auth.login.createAccount}
-          </a>
+          </Link>
         </p>
       </form>
     </AuthShell>

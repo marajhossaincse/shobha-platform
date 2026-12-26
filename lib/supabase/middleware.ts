@@ -65,7 +65,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Protected routes
-  const isAuthRoute = request.nextUrl.pathname.startsWith('/auth')
+  // Signing out must reach its route handler while still signed in.
+  const isAuthRoute =
+    request.nextUrl.pathname.startsWith('/auth') && request.nextUrl.pathname !== '/auth/signout'
   const isProtectedRoute =
     request.nextUrl.pathname.startsWith('/dashboard') ||
     request.nextUrl.pathname.startsWith('/md') ||
@@ -80,25 +82,10 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && isAuthRoute) {
-    // Get user role and redirect accordingly
-    const { data: userProfile } = await supabase
-      .from('users')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-
+    // /dashboard works out where this person belongs.
     const url = request.nextUrl.clone()
-
-    if (userProfile?.role === 'md') {
-      url.pathname = '/md'
-    } else if (userProfile?.role === 'secretary') {
-      url.pathname = '/secretary'
-    } else if (userProfile?.role === 'director') {
-      url.pathname = '/director'
-    } else {
-      url.pathname = '/md' // Default fallback
-    }
-
+    url.pathname = '/dashboard'
+    url.search = ''
     return NextResponse.redirect(url)
   }
 
