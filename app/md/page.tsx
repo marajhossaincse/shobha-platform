@@ -20,7 +20,7 @@ export default async function MDDashboard() {
   }
 
   // Get user profile and company data
-  const { data: userProfile, error: profileError } = await supabase
+  const { data: userProfile } = await supabase
     .from('users')
     .select(`
       *,
@@ -28,10 +28,6 @@ export default async function MDDashboard() {
     `)
     .eq('id', user.id)
     .single() as any
-
-  console.log('User ID:', user.id)
-  console.log('User Profile:', userProfile)
-  console.log('Profile Error:', profileError)
 
   return (
     <DashboardShell role="md" userName={userProfile?.full_name} dict={dict}>

@@ -5,7 +5,6 @@ import { PASSWORD_REQUIREMENTS } from '@/lib/types/onboarding'
 // Validation results are stored as dictionary keys, not text, so messages
 // follow the current language even after the visitor switches it.
 
-export type AccountErrorKey = keyof Dictionary['onboarding']['account']['errors']
 export type PasswordRuleKey = keyof Dictionary['onboarding']['account']['rules']
 
 export function passwordRuleText(t: Translator, rule: PasswordRuleKey): string {
