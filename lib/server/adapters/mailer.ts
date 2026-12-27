@@ -7,7 +7,10 @@
 // MAIL_PROVIDER=console: print the email to the server log. Development only:
 //   the log then holds the recipient and the link.
 // MAIL_PROVIDER=off: drop emails. For tests.
-// A production provider (SMTP on a free tier) is chosen closer to launch.
+// MAIL_PROVIDER=smtp: any SMTP service, set by SMTP_HOST, SMTP_PORT (465 or
+//   587), SMTP_USER, SMTP_PASS and MAIL_FROM. The one for production.
+
+import { createTransport, type Transporter } from 'nodemailer'
 
 export type Email = {
   to: string
@@ -75,6 +78,65 @@ export class MailpitMailer implements Mailer {
   }
 }
 
+export type SmtpSettings = { host: string; port: number; user: string; pass: string; from: string }
+
+/** Settings from the environment. Names what is missing, never a value. */
+export function smtpSettings(env: NodeJS.ProcessEnv): SmtpSettings {
+  const names = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as const
+  const missing = names.filter((name) => !env[name]?.trim())
+  if (missing.length) throw new Error(`MAIL_PROVIDER=smtp also needs ${missing.join(', ')}`)
+  const port = Number(env.SMTP_PORT)
+  if (port !== 465 && port !== 587) throw new Error('SMTP_PORT must be 465 or 587')
+  return {
+    host: env.SMTP_HOST!.trim(),
+    port,
+    user: env.SMTP_USER!.trim(),
+    pass: env.SMTP_PASS!.trim(),
+    from: env.MAIL_FROM!.trim(),
+  }
+}
+
+/** Sends through an SMTP service, always over verified TLS. */
+export class SmtpMailer implements Mailer {
+  private readonly transport: Pick<Transporter, 'sendMail'>
+
+  constructor(
+    private readonly settings: SmtpSettings,
+    transport?: Pick<Transporter, 'sendMail'>
+  ) {
+    const { host, port, user, pass } = settings
+    this.transport =
+      transport ??
+      createTransport({
+        host,
+        port,
+        // 465 is TLS from the start; 587 must upgrade before signing in.
+        secure: port === 465,
+        requireTLS: port !== 465,
+        auth: { user, pass },
+        // Fail well inside a serverless function's time limit.
+        connectionTimeout: 8_000,
+        greetingTimeout: 8_000,
+        socketTimeout: 10_000,
+      })
+  }
+
+  async send(email: Email): Promise<void> {
+    try {
+      await this.transport.sendMail({
+        from: this.settings.from,
+        to: { name: '', address: email.to },
+        subject: email.subject,
+        text: email.text,
+      })
+    } catch (error) {
+      // The provider's message can hold the recipient's address: keep the code only.
+      const code = (error as { code?: unknown })?.code
+      throw new Error(`SMTP send failed (${typeof code === 'string' ? code : 'unknown'})`)
+    }
+  }
+}
+
 export function mailerFromEnv(env: NodeJS.ProcessEnv = process.env): Mailer {
   const production = env.NODE_ENV === 'production'
   const provider = env.MAIL_PROVIDER ?? (production ? undefined : 'mailpit')
@@ -87,6 +149,8 @@ export function mailerFromEnv(env: NodeJS.ProcessEnv = process.env): Mailer {
         throw new Error('MAIL_PROVIDER=console must not be used in production')
       }
       return new ConsoleMailer()
+    case 'smtp':
+      return new SmtpMailer(smtpSettings(env))
     case 'off':
       return new NullMailer()
     case undefined:

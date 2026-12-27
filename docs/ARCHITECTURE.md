@@ -65,6 +65,13 @@ Resubmitting after `changes_requested` returns to `under_review`, because the MD
 - `audit_logs` has no foreign keys, so history outlives deleted records.
 - Security rules are tested with pgTAP in `supabase/tests/` (`npm run db:test`).
 
+### 27 December 2026: getting ready to deploy
+
+- `MAIL_PROVIDER=smtp` sends app emails through any SMTP service: `SMTP_HOST`, `SMTP_PORT` (465 or 587), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. TLS is always required. SHOBHA has no domain yet, so the private demo uses a dedicated Gmail account; a provider with a verified domain replaces it before launch by changing settings only.
+- Supabase Auth sends the sign-up codes itself and needs the same SMTP details in its own dashboard.
+- Table access is granted explicitly (`table_grants` migration): the server has full access, signed-in users read only, visitors nothing.
+- Every response has headers that stop framing and content sniffing.
+
 ### 27 December 2026: old sign-up removed, one place decides where people go
 
 - Removed the first version of sign-up: `/auth/signup`, `/auth/accept-invite`, the actions behind them, and the old dashboard upload and invite forms. Those actions used the service role key without checking the caller. `/onboarding` is the only way to create an account.

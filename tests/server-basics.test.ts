@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { documentPath, MemoryDocumentStore } from '@/lib/server/adapters/document-store'
-import { MailpitMailer, mailerFromEnv, MemoryMailer } from '@/lib/server/adapters/mailer'
+import { MailpitMailer, mailerFromEnv, MemoryMailer, SmtpMailer } from '@/lib/server/adapters/mailer'
 import { DisabledSmsSender, smsSenderFromEnv } from '@/lib/server/adapters/sms'
 import { fail, ok, runService, ServiceError, type ServiceErrorCode } from '@/lib/server/result'
 import { createToken, hashToken, looksLikeToken, tokenExpiry } from '@/lib/server/tokens'
@@ -74,6 +74,33 @@ describe('adapters', () => {
     expect(() => mailerFromEnv({ NODE_ENV: 'production', MAIL_PROVIDER: 'mailpit' })).toThrow()
     expect(() => mailerFromEnv({ NODE_ENV: 'development', MAILPIT_URL: 'https://mail.example.com' })).toThrow()
     expect(mailerFromEnv({ NODE_ENV: 'development' })).toBeInstanceOf(MailpitMailer)
+  })
+
+  it('the SMTP mailer needs every setting and names the missing ones', () => {
+    const env = {
+      NODE_ENV: 'production',
+      MAIL_PROVIDER: 'smtp',
+      SMTP_HOST: 'smtp.example.com',
+      SMTP_PORT: '587',
+      SMTP_USER: 'user',
+      SMTP_PASS: 'not-a-real-value',
+      MAIL_FROM: 'SHOBHA <hello@example.com>',
+    } as const
+    expect(mailerFromEnv(env)).toBeInstanceOf(SmtpMailer)
+    expect(() => mailerFromEnv({ ...env, SMTP_PASS: '', MAIL_FROM: undefined })).toThrow('SMTP_PASS, MAIL_FROM')
+    expect(() => mailerFromEnv({ ...env, SMTP_PORT: '25' })).toThrow('465 or 587')
+  })
+
+  it('the SMTP mailer sends one plain-text email and hides addresses in errors', async () => {
+    const settings = { host: 'h', port: 587, user: 'u', pass: 'p', from: 'SHOBHA <hello@example.com>' }
+    const sent: unknown[] = []
+    const email = { to: 'a@example.com', subject: 's', text: 't' }
+    await new SmtpMailer(settings, { sendMail: async (m: unknown) => void sent.push(m) } as never).send(email)
+    expect(sent).toEqual([{ from: settings.from, to: { name: '', address: 'a@example.com' }, subject: 's', text: 't' }])
+
+    const refused = Object.assign(new Error('550 a@example.com rejected'), { code: 'EENVELOPE' })
+    const failing = new SmtpMailer(settings, { sendMail: async () => Promise.reject(refused) } as never)
+    await expect(failing.send(email)).rejects.toThrow(/^SMTP send failed \(EENVELOPE\)$/)
   })
 
   it('memory adapters record what they were given', async () => {

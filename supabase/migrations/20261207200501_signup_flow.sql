@@ -68,7 +68,7 @@ COMMENT ON COLUMN users.phone IS
 -- COMPANY MEMBERS: who holds which role in which company
 -- ============================================================================
 CREATE TABLE company_members (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     company_id UUID NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     role user_role NOT NULL,
@@ -95,7 +95,7 @@ CREATE INDEX idx_company_members_user_id ON company_members (user_id);
 -- ONBOARDING APPLICATIONS: one per attempt to bring a company onto SHOBHA
 -- ============================================================================
 CREATE TABLE onboarding_applications (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     company_id UUID NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
     started_by UUID NOT NULL REFERENCES users(id),
     started_by_role user_role NOT NULL CHECK (started_by_role IN ('md', 'secretary')),

@@ -1,7 +1,7 @@
 -- Security rules for the sign-up flow (migration signup_flow).
 -- Run with: supabase test db
 BEGIN;
-SELECT plan(20);
+SELECT plan(23);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the table owner, bypassing RLS)
@@ -128,10 +128,19 @@ SELECT throws_ok(
     'browser cannot create companies directly'
 );
 
--- With no update policy the UPDATE matches no rows and silently does nothing.
-UPDATE public.users SET is_staff = true WHERE id = '00000000-0000-0000-0000-0000000000a1';
-UPDATE public.onboarding_applications SET state = 'withdrawn', withdrawn_at = NOW();
-DELETE FROM public.company_members;
+-- Signed-in users have no write privilege at all (table_grants migration).
+SELECT throws_ok(
+    $$UPDATE public.users SET is_staff = true WHERE id = '00000000-0000-0000-0000-0000000000a1'$$,
+    '42501', NULL, 'browser cannot update users'
+);
+SELECT throws_ok(
+    $$UPDATE public.onboarding_applications SET state = 'withdrawn', withdrawn_at = NOW()$$,
+    '42501', NULL, 'browser cannot update applications'
+);
+SELECT throws_ok(
+    'DELETE FROM public.company_members',
+    '42501', NULL, 'browser cannot delete memberships'
+);
 
 -- ---------------------------------------------------------------------------
 -- Signed in, no company
@@ -161,7 +170,7 @@ SELECT is((SELECT count(*)::INT FROM public.onboarding_applications WHERE compan
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-SELECT is((SELECT count(*)::INT FROM public.companies), 0, 'anonymous visitors see no companies');
+SELECT throws_ok('SELECT count(*) FROM public.companies', '42501', NULL, 'anonymous visitors cannot read companies');
 
 -- ---------------------------------------------------------------------------
 -- The browser writes above changed nothing
